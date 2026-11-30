@@ -1,0 +1,51 @@
+import { Text, type TextProps, type TextStyle } from 'react-native';
+
+import { useIsRTL } from '@/i18n/use-locale';
+import { fontFamily, palette, typeScale, type TypeToken } from '@/theme/tokens';
+
+export type TextTone = 'default' | 'muted' | 'faint' | 'brand' | 'danger' | 'success' | 'inverse' | 'info';
+
+const toneColor: Record<TextTone, string> = {
+  default: palette.text,
+  muted: palette.textMuted,
+  faint: palette.textFaint,
+  brand: palette.brand,
+  danger: palette.red,
+  success: palette.green,
+  inverse: palette.textInverse,
+  info: palette.blue,
+};
+
+export interface AppTextProps extends TextProps {
+  variant?: TypeToken;
+  tone?: TextTone;
+  align?: 'start' | 'center' | 'end';
+  weight?: keyof typeof fontFamily;
+  color?: string;
+}
+
+export function AppText({ variant = 'body', tone = 'default', align = 'start', weight, color, style, children, ...rest }: AppTextProps) {
+  const isRTL = useIsRTL();
+  const token = typeScale[variant];
+  const textAlign: TextStyle['textAlign'] =
+    align === 'center' ? 'center' : align === 'end' ? (isRTL ? 'left' : 'right') : isRTL ? 'right' : 'left';
+
+  return (
+    <Text
+      {...rest}
+      style={[
+        {
+          fontFamily: weight ? fontFamily[weight] : token.family,
+          fontSize: token.size,
+          lineHeight: token.lineHeight,
+          color: color ?? toneColor[tone],
+          textAlign,
+          writingDirection: isRTL ? 'rtl' : 'ltr',
+        },
+        style,
+      ]}
+    >
+      {children}
+    </Text>
+  );
+}

@@ -1,18 +1,82 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { LocaleProvider, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { ToastProvider } from '@/components/ui/toast';
+import { useLocale } from '@/i18n/use-locale';
+import '@/i18n';
+import { fontFamily, palette } from '@/theme/tokens';
 
-SplashScreen.preventAutoHideAsync();
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      gcTime: 10 * 60_000,
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+    },
+    mutations: { retry: 0 },
+  },
+});
+
+export default function RootLayout() {
+  const { direction } = useLocale();
+
+  useEffect(() => {
+    void SplashScreen.hideAsync().catch(() => undefined);
+  }, []);
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <SafeAreaProvider>
+        <KeyboardProvider>
+          <QueryClientProvider client={queryClient}>
+            <ToastProvider>
+              <LocaleProvider direction={direction}>
+                <StatusBar style="light" />
+                <View style={[styles.root, { direction }]}>
+                  <Stack
+                    screenOptions={{
+                      headerStyle: { backgroundColor: palette.ink },
+                      headerTintColor: palette.text,
+                      headerTitleStyle: { fontFamily: fontFamily.bold, fontSize: 17, color: palette.text },
+                      headerShadowVisible: false,
+                      headerBackButtonDisplayMode: 'minimal',
+                      contentStyle: { backgroundColor: palette.ink },
+                      animation: 'slide_from_right',
+                    }}
+                  >
+                    <Stack.Screen name="index" options={{ headerShown: false }} />
+                    <Stack.Screen name="welcome" options={{ headerShown: false }} />
+                    <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+                    <Stack.Screen name="sign-up" options={{ headerShown: false }} />
+                    <Stack.Screen name="forgot-password" options={{ headerShown: false }} />
+                    <Stack.Screen name="demo" options={{ headerShown: false }} />
+                    <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
+                    <Stack.Screen name="student" options={{ headerShown: false }} />
+                    <Stack.Screen name="staff" options={{ headerShown: false }} />
+                    <Stack.Screen name="admin" options={{ headerShown: false }} />
+                    <Stack.Screen name="application/new" options={{ presentation: 'modal' }} />
+                  </Stack>
+                </View>
+              </LocaleProvider>
+            </ToastProvider>
+          </QueryClientProvider>
+        </KeyboardProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: palette.ink },
+});
