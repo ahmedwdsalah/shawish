@@ -63,14 +63,14 @@ export default function RootLayout() {
                   >
                     <Stack.Screen name="index" options={{ headerShown: false }} />
                     <Stack.Screen name="welcome" options={{ headerShown: false }} />
-                    <Stack.Screen name="sign-in" options={{ headerShown: false }} />
-                    <Stack.Screen name="sign-up" options={{ headerShown: false }} />
-                    <Stack.Screen name="forgot-password" options={{ headerShown: false }} />
+                    <Stack.Screen name="sign-in" options={{ headerShown: false, gestureEnabled: false }} />
+                    <Stack.Screen name="sign-up" options={{ headerShown: false, gestureEnabled: false }} />
+                    <Stack.Screen name="forgot-password" options={{ headerShown: false, gestureEnabled: false }} />
                     <Stack.Screen name="role-selection" options={{ headerShown: false }} />
                     <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
-                    <Stack.Screen name="student" options={{ headerShown: false }} />
-                    <Stack.Screen name="staff" options={{ headerShown: false }} />
-                    <Stack.Screen name="admin" options={{ headerShown: false }} />
+                    <Stack.Screen name="student" options={{ headerShown: false, animation: 'fade' }} />
+                    <Stack.Screen name="staff" options={{ headerShown: false, animation: 'fade' }} />
+                    <Stack.Screen name="admin" options={{ headerShown: false, animation: 'fade' }} />
                     <Stack.Screen name="application/new" options={{ presentation: 'modal' }} />
                   </Stack>
                 </View>

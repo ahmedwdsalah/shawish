@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import type { ApplicationSummary } from '@/data/repository';
@@ -93,6 +93,7 @@ export default function StudentHomeScreen() {
   const refreshControl = usePullRefresh(refetch);
   const toggleTask = useToggleTask();
   const workflow = useWorkflow();
+  const insets = useSafeAreaInsets();
   const [selectedApplicationId, setSelectedApplicationId] = useState<string>();
 
   const attention = data?.documents.filter((document) => document.status === 'rejected' || document.status === 'missing') ?? [];
@@ -107,14 +108,15 @@ export default function StudentHomeScreen() {
   const otherApplications = data?.applications.filter((item) => item.application.id !== primaryApplication?.application.id).slice(0, 2) ?? [];
 
   return (
-    <SafeAreaView edges={['top']} style={styles.safe}>
+    <View style={styles.safe}>
       {isLoading ? (
-        <View style={styles.loading}><ListSkeleton rows={5} /></View>
+        <View style={[styles.loading, { paddingTop: insets.top + spacing.xl }]}><ListSkeleton rows={5} /></View>
       ) : isError ? (
-        <View style={styles.loading}><ErrorState onRetry={() => refetch()} /></View>
+        <View style={[styles.loading, { paddingTop: insets.top + spacing.xl }]}><ErrorState onRetry={() => refetch()} /></View>
       ) : data ? (
+        <>
         <ScrollScreen
-          contentStyle={styles.content}
+          contentStyle={[styles.content, { paddingTop: insets.top + spacing.sm }]}
           refreshControl={refreshControl}
         >
           <View style={styles.topBar}>
@@ -250,8 +252,9 @@ export default function StudentHomeScreen() {
             </Pressable>
           ) : null}
         </ScrollScreen>
+        </>
       ) : null}
-    </SafeAreaView>
+    </View>
   );
 }
 

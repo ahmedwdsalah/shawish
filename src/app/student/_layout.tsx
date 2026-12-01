@@ -27,7 +27,7 @@ export default function StudentLayout() {
     <View style={{ flex: 1, backgroundColor: palette.ink }}>
       <Tabs tabBar={() => null} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: palette.ink } }}>
         {tabs.map((tab) => (
-          <Tabs.Screen key={tab.name} name={tab.name} options={{ title: tab.label }} />
+          <Tabs.Screen key={tab.name} name={tab.name === 'index' ? '(home)' : tab.name} options={{ title: tab.label }} />
         ))}
       </Tabs>
       <View style={{ position: 'absolute', right: 0, bottom: 0, left: 0, zIndex: 10 }}>

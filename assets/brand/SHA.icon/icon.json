@@ -14,38 +14,9 @@
         {
           "fill" : "none",
           "image-name" : "exec-edd2570b-b2b3-4f4f-9e1d-ce2e0a09f63d.png",
-          "name" : "exec-edd2570b-b2b3-4f4f-9e1d-ce2e0a09f63d",
-          "position-specializations" : [
-            {
-              "value" : {
-                "scale" : 1,
-                "translation-in-points" : [
-                  -1,
-                  1
-                ]
-              }
-            },
-            {
-              "idiom" : "square",
-              "value" : {
-                "scale" : 0.68,
-                "translation-in-points" : [
-                  -12,
-                  -20
-                ]
-              }
-            }
-          ]
+          "name" : "exec-edd2570b-b2b3-4f4f-9e1d-ce2e0a09f63d"
         }
-      ],
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.5
-      },
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.3
-      }
+      ]
     }
   ],
   "supported-platforms" : {
