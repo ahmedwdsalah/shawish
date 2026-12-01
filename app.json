@@ -21,8 +21,7 @@
           "ar"
         ],
         "ITSAppUsesNonExemptEncryption": false
-      },
-      "icon": "./assets/brand/SHA.icon"
+      }
     },
     "android": {
       "package": "com.shawish.app",
