@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Reicon } from '@/components/ui/icon';
 import { useRouter } from 'expo-router';
 import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -7,9 +7,9 @@ import { AppText } from '@/components/ui/text';
 import { Avatar, Card, ProgressBar, StatusPill } from '@/components/ui/surfaces';
 import { DocumentBadge, StatusBadge, useWorkflow } from '@/components/domain/status';
 import type { ApplicationSummary, StudentSummary, ThreadSummary, TimelineItem } from '@/data/repository';
-import type { DocumentRecord, Task, University } from '@/domain/types';
+import type { DocumentRecord, Task } from '@/domain/types';
 import { useLocale } from '@/i18n/use-locale';
-import { dueState, formatBytes, formatDate, formatNumber, formatTime, relativeBucket } from '@/lib/format';
+import { dueState, formatBytes, formatDate, formatTime, relativeBucket } from '@/lib/format';
 import { palette, radius, spacing } from '@/theme/tokens';
 
 const universityLogos: Record<string, ImageSourcePropType> = {
@@ -120,64 +120,6 @@ export function ApplicationCard({ item, showStudent = false, onPress }: { item: 
   );
 }
 
-export function UniversityCard({
-  university,
-  saved,
-  onPress,
-  onToggleSave,
-}: {
-  university: University;
-  saved?: boolean;
-  onPress: () => void;
-  onToggleSave?: () => void;
-}) {
-  const { locale } = useLocale();
-  const { t } = useTranslation();
-  const name = locale === 'ar' ? university.nameAr : university.name;
-
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={name} onPress={onPress} style={({ pressed }) => (pressed ? styles.pressed : undefined)}>
-      <Card style={styles.uniCard}>
-        <View style={styles.uniTop}>
-          <UniversityLogo logo={university.logo} size={52} radiusValue={radius.lg} />
-          <View style={styles.uniBody}>
-            <AppText variant="bodyMedium" numberOfLines={2}>
-              {name}
-            </AppText>
-            <AppText variant="caption" tone="muted" numberOfLines={1}>
-              {university.city} · {university.country}
-            </AppText>
-          </View>
-          {onToggleSave ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={saved ? t('universities.unsave') : t('universities.save')}
-              accessibilityState={{ selected: Boolean(saved) }}
-              onPress={onToggleSave}
-              hitSlop={10}
-              style={styles.saveButton}
-            >
-              <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={18} color={saved ? palette.brand : palette.textMuted} />
-            </Pressable>
-          ) : null}
-        </View>
-        <AppText variant="label" tone="brand">
-          {t('universities.tuitionFrom', { amount: formatNumber(university.tuitionFromUsd) })}
-        </AppText>
-        <View style={styles.uniTags}>
-          <AppText variant="caption" tone="faint">
-            {t('universities.programCount', { count: university.programCount })}
-          </AppText>
-          <View style={styles.metaDot} />
-          <AppText variant="caption" tone="faint" numberOfLines={1}>
-            {university.studyLanguages.map((code) => t(`studyLanguage.${code}`)).join(' · ')}
-          </AppText>
-        </View>
-      </Card>
-    </Pressable>
-  );
-}
-
 export function DocumentRow({ document, onPress }: { document: DocumentRecord; onPress: () => void }) {
   const { locale, isRTL } = useLocale();
   const { t } = useTranslation();
@@ -200,7 +142,7 @@ export function DocumentRow({ document, onPress }: { document: DocumentRecord; o
     >
       <View style={styles.docMain}>
       <View style={[styles.docIcon, { backgroundColor: `${tone}1F` }]}>
-        <Ionicons
+        <Reicon
           name={document.kind === 'photo' ? 'image-outline' : document.kind === 'passport' ? 'id-card-outline' : 'document-text-outline'}
           size={18}
           color={tone}
@@ -218,7 +160,7 @@ export function DocumentRow({ document, onPress }: { document: DocumentRecord; o
       </View>
       <View style={styles.docTrailing}>
         <DocumentBadge status={document.status} size="sm" />
-        <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={15} color={palette.textFaint} />
+        <Reicon name={isRTL ? 'chevron-back' : 'chevron-forward'} size={15} color={palette.textFaint} />
       </View>
       </View>
       {document.status === 'rejected' && document.reviewNote ? (
@@ -303,14 +245,14 @@ export function TaskRow({
         hitSlop={8}
         style={[styles.checkbox, done && styles.checkboxDone]}
       >
-        {done ? <Ionicons name="checkmark" size={14} color={palette.brandInk} /> : null}
+        {done ? <Reicon name="checkmark" size={14} color={palette.brandInk} /> : null}
       </Pressable>
       <Pressable onPress={onPress} disabled={!onPress} style={styles.taskBody}>
         <AppText variant="bodyMedium" numberOfLines={2} style={done ? styles.taskDone : undefined} tone={done ? 'faint' : 'default'}>
           {task.title}
         </AppText>
         <View style={styles.taskMeta}>
-          <Ionicons name={due === 'overdue' ? 'alert-circle-outline' : 'calendar-outline'} size={12} color={due === 'overdue' ? palette.red : palette.textFaint} />
+          <Reicon name={due === 'overdue' ? 'alert-circle-outline' : 'calendar-outline'} size={12} color={due === 'overdue' ? palette.red : palette.textFaint} />
           <AppText variant="caption" color={due === 'overdue' && !done ? palette.red : palette.textFaint}>
             {dueLabel}
           </AppText>
@@ -444,11 +386,6 @@ const styles = StyleSheet.create({
   appFooterText: { flex: 1 },
   advisorChip: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   metaDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: palette.textFaint, opacity: 0.6 },
-  uniCard: { gap: spacing.lg },
-  uniTop: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.lg },
-  uniBody: { flex: 1, gap: 2 },
-  saveButton: { padding: 2 },
-  uniTags: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
   docRow: { paddingVertical: spacing.lg, paddingHorizontal: spacing.xl, gap: spacing.sm },
   docMain: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   docNote: { marginStart: 38 + spacing.lg },

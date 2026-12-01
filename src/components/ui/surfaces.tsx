@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Reicon } from '@/components/ui/icon';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { AppText } from '@/components/ui/text';
@@ -101,7 +101,7 @@ export function ListRow({
         ) : null}
       </View>
       {trailing ? <View style={styles.rowTrailing}>{trailing}</View> : null}
-      {showChevron ? <Ionicons name="chevron-forward" size={16} color={palette.textFaint} style={styles.chevron} /> : null}
+      {showChevron ? <Reicon name="chevron-forward" size={16} color={palette.textFaint} style={styles.chevron} /> : null}
     </>
   );
 
@@ -154,7 +154,7 @@ export function Chip({
   selected?: boolean;
   onPress?: () => void;
   count?: number;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: keyof typeof Reicon.glyphMap;
 }) {
   return (
     <Pressable
@@ -170,7 +170,7 @@ export function Chip({
         },
       ]}
     >
-      {icon ? <Ionicons name={icon} size={13} color={selected ? '#000000' : palette.textMuted} /> : null}
+      {icon ? <Reicon name={icon} size={13} color={selected ? '#000000' : palette.textMuted} /> : null}
       <AppText variant="caption" weight="semibold" color={selected ? '#000000' : palette.textMuted}>
         {label}
       </AppText>
@@ -230,7 +230,7 @@ export function KpiTile({
   hint?: string;
   onPress?: () => void;
   tone?: 'default' | 'brand';
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: keyof typeof Reicon.glyphMap;
 }) {
   const body = (
     <>
@@ -238,7 +238,7 @@ export function KpiTile({
         <AppText variant="caption" tone="muted" numberOfLines={2} style={styles.kpiLabel}>
           {label}
         </AppText>
-        {icon ? <Ionicons name={icon} size={15} color={palette.textFaint} /> : null}
+        {icon ? <Reicon name={icon} size={15} color={palette.textFaint} /> : null}
       </View>
       <AppText variant="title" weight="bold" color={palette.text}>
         {value}
@@ -262,10 +262,10 @@ export function KpiTile({
   );
 }
 
-export function Tag({ label, icon }: { label: string; icon?: keyof typeof Ionicons.glyphMap }) {
+export function Tag({ label, icon }: { label: string; icon?: keyof typeof Reicon.glyphMap }) {
   return (
     <View style={styles.tag}>
-      {icon ? <Ionicons name={icon} size={12} color={palette.textMuted} /> : null}
+      {icon ? <Reicon name={icon} size={12} color={palette.textMuted} /> : null}
       <AppText variant="caption" tone="muted" numberOfLines={1}>
         {label}
       </AppText>

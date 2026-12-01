@@ -20,7 +20,7 @@ export function TasksView({ canCreate }: { canCreate: boolean }) {
   const { t } = useTranslation();
   const router = useRouter();
   const toast = useToast();
-  const { data, isLoading, isError, refetch, isRefetching } = useTasks();
+  const { data, isLoading, isError, refetch } = useTasks();
   const students = useStudents();
   const toggleTask = useToggleTask();
   const [filter, setFilter] = useState<Filter>('open');
@@ -56,7 +56,7 @@ export function TasksView({ canCreate }: { canCreate: boolean }) {
       <DataList
         data={list}
         keyExtractor={(item) => item.id}
-        query={{ isLoading, isError, isRefetching, refetch }}
+        query={{ isLoading, isError, refetch }}
         skeletonRows={5}
         separator={spacing.md}
         renderItem={({ item }) => (

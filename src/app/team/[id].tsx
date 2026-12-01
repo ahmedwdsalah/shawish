@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Reicon } from '@/components/ui/icon';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -177,7 +177,7 @@ export default function StaffMemberScreen() {
                 <View key={event.id}>
                   {index > 0 ? <Divider inset={spacing.xl} /> : null}
                   <View style={styles.auditRow}>
-                    <Ionicons name="pulse-outline" size={15} color={palette.textFaint} />
+                    <Reicon name="pulse-outline" size={15} color={palette.textFaint} />
                     <View style={styles.auditBody}>
                       <AppText variant="caption" numberOfLines={1}>
                         {event.action}

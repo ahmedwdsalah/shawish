@@ -1,4 +1,5 @@
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useWorkflow } from '@/components/domain/status';
@@ -15,6 +16,7 @@ export default function AdminReportsScreen() {
   const { t } = useTranslation();
   const { label } = useWorkflow();
   const home = useAdminHome();
+  const refreshControl = usePullRefresh(home.refetch);
   const applications = useApplications({});
 
   const all = applications.data ?? [];
@@ -34,15 +36,7 @@ export default function AdminReportsScreen() {
         </View>
       ) : home.data ? (
         <ScrollScreen
-          refreshControl={
-            <RefreshControl
-              refreshing={home.isRefetching}
-              onRefresh={() => { void home.refetch(); }}
-              tintColor={palette.brand}
-              colors={[palette.brand]}
-              progressBackgroundColor={palette.surface}
-            />
-          }
+          refreshControl={refreshControl}
         >
           <View style={styles.kpiGrid}>
             <KpiTile label={t('admin.totalApplications')} value={all.length} icon="documents-outline" />

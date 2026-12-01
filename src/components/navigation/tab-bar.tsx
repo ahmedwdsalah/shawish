@@ -1,14 +1,15 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Reicon } from '@/components/ui/icon';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { palette } from '@/theme/tokens';
 
 export type TabItem = {
   name: string;
   label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  iconOn: keyof typeof Ionicons.glyphMap;
+  icon: keyof typeof Reicon.glyphMap;
+  iconOn: keyof typeof Reicon.glyphMap;
 };
 
 export type TabBarProps = {
@@ -17,22 +18,18 @@ export type TabBarProps = {
   onSelect: (name: string) => void;
 };
 
-const TINT = '#FFFFFF';
-
-/**
- * Docked 84pt row with a vertical fade, laid out as the last child of the
- * screen column so it sits on the bottom edge instead of inside the navigator.
- */
 export function TabBar({ tabs, current, onSelect }: TabBarProps) {
+  const insets = useSafeAreaInsets();
+  const bottomPadding = Math.max(insets.bottom - 12, 8);
   return (
-    <View style={{ height: 84, flexDirection: 'row', paddingBottom: 10, position: 'relative' }}>
+    <View style={{ height: 44 + bottomPadding, flexDirection: 'row', paddingBottom: bottomPadding, position: 'relative' }}>
       <LinearGradient
         pointerEvents="none"
-        colors={['rgba(31,31,31,0)', 'rgba(31,31,31,0.72)', palette.surfaceRaised, palette.surfaceRaised]}
-        locations={[0, 0.28, 0.58, 1]}
+        colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.72)', palette.ink, palette.ink]}
+        locations={[0, 0.48, 0.78, 1]}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
-        style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+        style={{ position: 'absolute', top: -64, right: 0, bottom: 0, left: 0 }}
       />
       {tabs.map((tab) => {
         const selected = tab.name === current;
@@ -43,12 +40,9 @@ export function TabBar({ tabs, current, onSelect }: TabBarProps) {
             accessibilityLabel={tab.label}
             accessibilityState={{ selected }}
             onPress={() => onSelect(tab.name)}
-            style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 5 }}
+            style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
           >
-            <Ionicons name={selected ? tab.icon : tab.iconOn} size={24} color={TINT} />
-            <Text style={{ color: TINT, fontSize: 10, fontWeight: selected ? '700' : '500' }} numberOfLines={1}>
-              {tab.label}
-            </Text>
+            <Reicon name={selected ? tab.icon : tab.iconOn} size={28} color={selected ? palette.text : palette.textMuted} />
           </Pressable>
         );
       })}

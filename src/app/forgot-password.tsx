@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Reicon } from '@/components/ui/icon';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -36,7 +36,7 @@ export default function ForgotPasswordScreen() {
       >
         <Card style={{ gap: spacing.md }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-            <Ionicons name="mail-unread-outline" size={20} color={palette.brand} />
+            <Reicon name="mail-unread-outline" size={20} color={palette.brand} />
             <AppText variant="bodyMedium">{email}</AppText>
           </View>
           <AppText variant="caption" tone="muted">

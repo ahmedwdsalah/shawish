@@ -1,7 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
+import { Reicon } from '@/components/ui/icon';
 import { Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useRelativeLabel } from '@/components/domain/cards';
@@ -22,7 +23,8 @@ export default function AuditScreen() {
   const { t } = useTranslation();
   const { locale } = useLocale();
   const relative = useRelativeLabel();
-  const { data, isLoading, refetch, isRefetching } = useAudit(60);
+  const { data, isLoading, refetch } = useAudit(60);
+  const refreshControl = usePullRefresh(refetch);
   const [entity, setEntity] = useState<EntityFilter>('all');
 
   const list = useMemo(() => (data ?? []).filter((event) => entity === 'all' || event.entity === entity), [data, entity]);
@@ -36,9 +38,7 @@ export default function AuditScreen() {
         </View>
       ) : (
         <ScrollScreen
-          refreshControl={
-            <RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor={palette.brand} colors={[palette.brand]} progressBackgroundColor={palette.surface} />
-          }
+          refreshControl={refreshControl}
         >
           <SectionHeader title={t('admin.audit')} meta={t('admin.auditHint')} />
           <View style={styles.chips}>
@@ -57,7 +57,7 @@ export default function AuditScreen() {
                 {index > 0 ? <Divider inset={spacing.xl} /> : null}
                 <View style={styles.row}>
                   <View style={styles.icon}>
-                    <Ionicons
+                    <Reicon
                       name={
                         event.entity === 'document'
                           ? 'document-text-outline'

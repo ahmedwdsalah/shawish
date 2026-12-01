@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Reicon } from '@/components/ui/icon';
 import { useRouter, type Href } from 'expo-router';
 import { ScrollScreen, TabScreen } from '@/components/ui/screen';
 import { Card, ListRow } from '@/components/ui/surfaces';
@@ -16,9 +16,9 @@ export default function AdminManageScreen() {
   const can = usePermissions();
   const { data } = useConfig();
 
-  const icon = (name: keyof typeof Ionicons.glyphMap) => (
+  const icon = (name: keyof typeof Reicon.glyphMap) => (
     <View style={styles.iconWrap}>
-      <Ionicons name={name} size={17} color={palette.brand} />
+      <Reicon name={name} size={17} color={palette.brand} />
     </View>
   );
 
@@ -26,7 +26,7 @@ export default function AdminManageScreen() {
     key: string;
     title: string;
     description: string;
-    icon: keyof typeof Ionicons.glyphMap;
+    icon: keyof typeof Reicon.glyphMap;
     href: string;
     meta?: string;
     permission?: PermissionKey;

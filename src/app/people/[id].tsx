@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Reicon } from '@/components/ui/icon';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
@@ -117,11 +117,11 @@ export default function StudentProfileScreen() {
           </View>
           <View style={styles.contactRow}>
             <Pressable accessibilityRole="button" onPress={() => openExternal(`tel:${student.phone.replace(/\s/g, '')}`)} style={styles.contactButton}>
-              <Ionicons name="call-outline" size={16} color={palette.text} />
+              <Reicon name="call-outline" size={16} color={palette.text} />
               <AppText variant="caption">{t('staff.callStudent')}</AppText>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => openExternal(`mailto:${student.email}`)} style={styles.contactButton}>
-              <Ionicons name="mail-outline" size={16} color={palette.text} />
+              <Reicon name="mail-outline" size={16} color={palette.text} />
               <AppText variant="caption">{t('staff.emailStudent')}</AppText>
             </Pressable>
             <Pressable
@@ -129,7 +129,7 @@ export default function StudentProfileScreen() {
               onPress={() => openExternal(`https://wa.me/${(student.whatsapp ?? student.phone).replace(/[^0-9]/g, '')}`)}
               style={styles.contactButton}
             >
-              <Ionicons name="logo-whatsapp" size={16} color={palette.text} />
+              <Reicon name="logo-whatsapp" size={16} color={palette.text} />
               <AppText variant="caption">{t('staff.whatsappStudent')}</AppText>
             </Pressable>
           </View>
@@ -373,7 +373,7 @@ export default function StudentProfileScreen() {
                 {member.title} · {t('staff.activeCases', { count: member.activeCases })}
               </AppText>
             </View>
-            {student.assignedStaffId === member.id ? <Ionicons name="checkmark" size={18} color={palette.brand} /> : null}
+            {student.assignedStaffId === member.id ? <Reicon name="checkmark" size={18} color={palette.brand} /> : null}
           </Pressable>
         ))}
         <Button

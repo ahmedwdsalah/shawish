@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Reicon } from '@/components/ui/icon';
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
@@ -79,7 +79,7 @@ export default function HelpScreen() {
                       </AppText>
                     ) : null}
                   </View>
-                  <Ionicons name={openFaq === index ? 'remove' : 'add'} size={18} color={palette.textFaint} />
+                  <Reicon name={openFaq === index ? 'remove' : 'add'} size={18} color={palette.textFaint} />
                 </Pressable>
               </View>
             ))}
@@ -96,21 +96,21 @@ export default function HelpScreen() {
             <ListRow
               title={agency?.phone ?? ''}
               subtitle={t('settings.callAgency')}
-              leading={<Ionicons name="call-outline" size={17} color={palette.textMuted} />}
+              leading={<Reicon name="call-outline" size={17} color={palette.textMuted} />}
               onPress={() => openExternal(`tel:${(agency?.phone ?? '').replace(/\s/g, '')}`)}
             />
             <Divider inset={spacing.xl} />
             <ListRow
               title={agency?.email ?? ''}
               subtitle={t('settings.emailAgency')}
-              leading={<Ionicons name="mail-outline" size={17} color={palette.textMuted} />}
+              leading={<Reicon name="mail-outline" size={17} color={palette.textMuted} />}
               onPress={() => openExternal(`mailto:${agency?.email ?? ''}`)}
             />
             <Divider inset={spacing.xl} />
             <ListRow
               title={t('settings.whatsappAgency')}
               subtitle={agency?.whatsapp ?? ''}
-              leading={<Ionicons name="logo-whatsapp" size={17} color={palette.textMuted} />}
+              leading={<Reicon name="logo-whatsapp" size={17} color={palette.textMuted} />}
               onPress={() => openExternal(`https://wa.me/${(agency?.whatsapp ?? '').replace(/[^0-9]/g, '')}`)}
             />
           </Card>
@@ -122,7 +122,7 @@ export default function HelpScreen() {
             {(agency?.offices ?? []).map((office) => (
               <View key={office.id} style={styles.officeRow}>
                 <View style={styles.officeIcon}>
-                  <Ionicons name="location-outline" size={15} color={palette.brand} />
+                  <Reicon name="location-outline" size={15} color={palette.brand} />
                 </View>
                 <View style={styles.officeBody}>
                   <AppText variant="bodyMedium">{office.name}</AppText>

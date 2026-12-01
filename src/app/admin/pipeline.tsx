@@ -6,7 +6,7 @@ import { useApplications } from '@/data/queries';
 
 export default function AdminPipelineScreen() {
   const { t } = useTranslation();
-  const { data, isLoading, isError, refetch, isRefetching } = useApplications({});
+  const { data, isLoading, isError, refetch } = useApplications({});
 
   return (
     <TabScreen title={t('staff.pipeline')} subtitle={t('staff.allApplications')}>
@@ -14,8 +14,8 @@ export default function AdminPipelineScreen() {
         data={data ?? []}
         isLoading={isLoading}
         isError={isError}
-        isRefetching={isRefetching}
-        onRefresh={() => { void refetch(); }}
+
+        onRefresh={refetch}
         emptyTitle={t('applications.noApplicationsStaff')}
         emptyBody={t('applications.noApplicationsStaffHint')}
       />

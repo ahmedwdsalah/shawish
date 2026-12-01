@@ -8,7 +8,7 @@ import { useSession } from '@/data/store';
 export default function StaffPipelineScreen() {
   const { t } = useTranslation();
   const staffId = useSession((state) => state.session?.staffId);
-  const { data, isLoading, isError, refetch, isRefetching } = useApplications({ staffId });
+  const { data, isLoading, isError, refetch } = useApplications({ staffId });
 
   return (
     <TabScreen title={t('staff.pipeline')} subtitle={t('staff.pipelineHint')}>
@@ -16,8 +16,8 @@ export default function StaffPipelineScreen() {
         data={data ?? []}
         isLoading={isLoading}
         isError={isError}
-        isRefetching={isRefetching}
-        onRefresh={() => { void refetch(); }}
+
+        onRefresh={refetch}
         emptyTitle={t('applications.noApplicationsStaff')}
         emptyBody={t('applications.noApplicationsStaffHint')}
       />

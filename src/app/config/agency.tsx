@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Reicon } from '@/components/ui/icon';
 import { Stack } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -132,7 +132,7 @@ export default function AgencyConfigScreen() {
             <View key={office.id}>
               {index > 0 ? <Divider /> : null}
               <View style={styles.officeRow}>
-                <Ionicons name="location-outline" size={16} color={palette.textFaint} />
+                <Reicon name="location-outline" size={16} color={palette.textFaint} />
                 <View style={styles.officeBody}>
                   <AppText variant="bodyMedium">{office.name}</AppText>
                   <AppText variant="caption" tone="faint">

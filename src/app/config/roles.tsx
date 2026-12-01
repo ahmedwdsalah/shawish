@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Reicon } from '@/components/ui/icon';
 import { Stack } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -62,7 +62,7 @@ export default function RolesConfigScreen() {
             <Card key={role.key} style={styles.roleCard}>
               <View style={styles.roleHeader}>
                 <View style={styles.roleIcon}>
-                  <Ionicons name={role.key === 'admin' ? 'shield-checkmark-outline' : 'person-outline'} size={17} color={palette.brand} />
+                  <Reicon name={role.key === 'admin' ? 'shield-checkmark-outline' : 'person-outline'} size={17} color={palette.brand} />
                 </View>
                 <View style={styles.roleBody}>
                   <AppText variant="bodyMedium">{t(`roles.${role.key}`)}</AppText>

@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Reicon } from '@/components/ui/icon';
 import { useMemo, useState } from 'react';
 import {
   Pressable,
@@ -27,7 +27,7 @@ export interface FieldProps {
   placeholder?: string;
   error?: string;
   hint?: string;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: keyof typeof Reicon.glyphMap;
   secure?: boolean;
   multiline?: boolean;
   keyboardType?: KeyboardTypeOptions;
@@ -85,7 +85,7 @@ export function Field({
           },
         ]}
       >
-        {icon ? <Ionicons name={icon} size={17} color={focused ? palette.brand : palette.textFaint} /> : null}
+        {icon ? <Reicon name={icon} size={17} color={focused ? palette.brand : palette.textFaint} /> : null}
         <TextInput
           ref={inputRef}
           value={value}
@@ -117,7 +117,7 @@ export function Field({
             accessibilityRole="button"
             accessibilityLabel={hidden ? t('auth.password') : t('auth.password')}
           >
-            <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={17} color={palette.textFaint} />
+            <Reicon name={hidden ? 'eye-outline' : 'eye-off-outline'} size={17} color={palette.textFaint} />
           </Pressable>
         ) : null}
       </View>
@@ -138,7 +138,7 @@ export interface SelectOption {
   value: string;
   label: string;
   hint?: string;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: keyof typeof Reicon.glyphMap;
 }
 
 export interface SelectFieldProps {
@@ -199,11 +199,11 @@ export function SelectField({
           },
         ]}
       >
-        {selected?.icon ? <Ionicons name={selected.icon} size={17} color={palette.textMuted} /> : null}
+        {selected?.icon ? <Reicon name={selected.icon} size={17} color={palette.textMuted} /> : null}
         <AppText variant="body" tone={selected ? 'default' : 'faint'} numberOfLines={1} style={styles.selectValue}>
           {selected?.label ?? placeholder ?? ''}
         </AppText>
-        <Ionicons name="chevron-down" size={16} color={palette.textFaint} />
+        <Reicon name="chevron-down" size={16} color={palette.textFaint} />
       </Pressable>
       {error ? (
         <AppText variant="caption" tone="danger">
@@ -225,7 +225,7 @@ export function SelectField({
       >
         {searchable ? (
           <View style={[styles.inputShell, { borderColor: palette.border }]}>
-            <Ionicons name="search" size={16} color={palette.textFaint} />
+            <Reicon name="search" size={16} color={palette.textFaint} />
             <TextInput
               value={query}
               onChangeText={setQuery}
@@ -262,7 +262,7 @@ export function SelectField({
                     </AppText>
                   ) : null}
                 </View>
-                {isSelected ? <Ionicons name="checkmark" size={18} color={palette.brand} /> : null}
+                {isSelected ? <Reicon name="checkmark" size={18} color={palette.brand} /> : null}
               </Pressable>
             );
           })}
@@ -294,7 +294,7 @@ export function SearchBar({
   const { t } = useTranslation();
   return (
     <View style={[styles.searchBar, style]}>
-      <Ionicons name="search" size={17} color={palette.textFaint} />
+      <Reicon name="search" size={17} color={palette.textFaint} />
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -310,7 +310,7 @@ export function SearchBar({
       />
       {value ? (
         <Pressable onPress={() => onChangeText('')} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.clear')}>
-          <Ionicons name="close-circle" size={17} color={palette.textFaint} />
+          <Reicon name="close-circle" size={17} color={palette.textFaint} />
         </Pressable>
       ) : null}
     </View>

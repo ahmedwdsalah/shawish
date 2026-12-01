@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Reicon } from '@/components/ui/icon';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -93,7 +93,7 @@ export default function StatusConfigScreen() {
                     </AppText>
                   </View>
                   <StatusPill label={status.active ? t('admin.published') : t('admin.draft')} tone={status.active ? status.tone : 'neutral'} size="sm" dot={false} />
-                  <Ionicons name="chevron-forward" size={15} color={palette.textFaint} />
+                  <Reicon name="chevron-forward" size={15} color={palette.textFaint} />
                 </Pressable>
               </View>
             ))}

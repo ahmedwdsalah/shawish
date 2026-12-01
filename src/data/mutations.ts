@@ -171,7 +171,7 @@ export function useSendMessage() {
   const session = useSession((s) => s.session);
   const sendMessage = useDb((s) => s.sendMessage);
   return useMutation({
-    mutationFn: async ({ threadId, body }: { threadId: string; body: string }) => {
+    mutationFn: async ({ threadId, body, attachment }: { threadId: string; body: string; attachment?: Message['attachment'] }) => {
       await settle(180);
       const message: Message = {
         id: makeId('msg'),
@@ -180,6 +180,7 @@ export function useSendMessage() {
         senderRole: session?.role === 'student' ? 'student' : 'staff',
         body,
         createdAt: nowString(),
+        attachment,
         readBy: [session?.userId ?? 'usr_admin_01'],
       };
       sendMessage(message, threadId);

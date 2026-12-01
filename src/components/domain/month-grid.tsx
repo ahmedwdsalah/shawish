@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Reicon } from '@/components/ui/icon';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -46,7 +46,7 @@ export function MonthGrid({
           onPress={() => onChangeMonth(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}
           style={styles.monthButton}
         >
-          <Ionicons name={backIcon} size={17} color={palette.text} />
+          <Reicon name={backIcon} size={17} color={palette.text} />
         </Pressable>
         <AppText variant="subheading">{formatMonthYear(cursor, locale)}</AppText>
         <Pressable
@@ -55,7 +55,7 @@ export function MonthGrid({
           onPress={() => onChangeMonth(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}
           style={styles.monthButton}
         >
-          <Ionicons name={forwardIcon} size={17} color={palette.text} />
+          <Reicon name={forwardIcon} size={17} color={palette.text} />
         </Pressable>
       </View>
       <View style={styles.weekRow}>

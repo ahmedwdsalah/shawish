@@ -44,7 +44,6 @@ export default function AdminPeopleScreen() {
   const loading = mode === 'staff' ? staff.isLoading : students.isLoading;
   const error = mode === 'staff' ? staff.isError : students.isError;
   const refetch = mode === 'staff' ? staff.refetch : students.refetch;
-  const refreshing = mode === 'staff' ? staff.isRefetching : students.isRefetching;
 
   return (
     <TabScreen title={t('admin.people')} subtitle={t('staff.subtitle')}>
@@ -60,7 +59,7 @@ export default function AdminPeopleScreen() {
         <DataList
           data={staffList}
           keyExtractor={(item) => item.id}
-          query={{ isLoading: loading, isError: error, isRefetching: refreshing, refetch }}
+          query={{ isLoading: loading, isError: error, refetch }}
           skeletonRows={5}
           separator={spacing.md}
           empty={{ icon: 'people-outline', title: t('staff.noStudents'), body: t('staff.noStudentsHint') }}
@@ -93,7 +92,7 @@ export default function AdminPeopleScreen() {
         <DataList
           data={studentList}
           keyExtractor={(item) => item.student.id}
-          query={{ isLoading: loading, isError: error, isRefetching: refreshing, refetch }}
+          query={{ isLoading: loading, isError: error, refetch }}
           skeletonRows={5}
           separator={spacing.md}
           renderItem={({ item }) => (

@@ -1,6 +1,7 @@
-import { Ionicons } from '@expo/vector-icons';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
+import { Reicon } from '@/components/ui/icon';
 import { useRouter } from 'expo-router';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ApplicationCard, StudentRow, TaskRow, useRelativeLabel } from '@/components/domain/cards';
@@ -21,7 +22,8 @@ export default function StaffDashboardScreen() {
   const { t } = useTranslation();
   const { locale } = useLocale();
   const toast = useToast();
-  const { data, isLoading, isError, refetch, isRefetching } = useStaffHome();
+  const { data, isLoading, isError, refetch } = useStaffHome();
+  const refreshControl = usePullRefresh(refetch);
   const toggleTask = useToggleTask();
   const relative = useRelativeLabel();
 
@@ -41,9 +43,7 @@ export default function StaffDashboardScreen() {
         </View>
       ) : data ? (
         <ScrollScreen
-          refreshControl={
-            <RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor={palette.brand} colors={[palette.brand]} progressBackgroundColor={palette.surface} />
-          }
+          refreshControl={refreshControl}
         >
           <Card style={styles.loadCard}>
             <View style={styles.loadTop}>
@@ -234,7 +234,7 @@ export default function StaffDashboardScreen() {
                   {index > 0 ? <View style={styles.rowDivider} /> : null}
                   <View style={styles.auditRow}>
                     <View style={styles.auditIcon}>
-                      <Ionicons name="pulse-outline" size={14} color={palette.textMuted} />
+                      <Reicon name="pulse-outline" size={14} color={palette.textMuted} />
                     </View>
                     <View style={styles.auditBody}>
                       <AppText variant="caption" numberOfLines={1}>

@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Reicon } from '@/components/ui/icon';
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +17,7 @@ export function EmptyState({
   style,
   compact,
 }: {
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: keyof typeof Reicon.glyphMap;
   title: string;
   body?: string;
   actionLabel?: string;
@@ -28,7 +28,7 @@ export function EmptyState({
   return (
     <View style={[styles.state, compact && styles.stateCompact, style]}>
       <View style={styles.iconWrap}>
-        <Ionicons name={icon} size={22} color={palette.textMuted} />
+        <Reicon name={icon} size={22} color={palette.textMuted} />
       </View>
       <AppText variant="subheading" align="center">
         {title}
@@ -48,7 +48,7 @@ export function ErrorState({ onRetry, message }: { onRetry?: () => void; message
   return (
     <View style={styles.state}>
       <View style={[styles.iconWrap, { backgroundColor: palette.redWash }]}>
-        <Ionicons name="alert-circle-outline" size={22} color={palette.red} />
+        <Reicon name="alert-circle-outline" size={22} color={palette.red} />
       </View>
       <AppText variant="subheading" align="center">
         {t('common.errorTitle')}

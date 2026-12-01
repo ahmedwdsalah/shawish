@@ -1,5 +1,6 @@
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useRouter } from 'expo-router';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ApplicationCard, useRelativeLabel } from '@/components/domain/cards';
@@ -18,7 +19,8 @@ export default function AdminOverviewScreen() {
   const { t } = useTranslation();
   const relative = useRelativeLabel();
   const { label, tone } = useWorkflow();
-  const { data, isLoading, isError, refetch, isRefetching } = useAdminHome();
+  const { data, isLoading, isError, refetch } = useAdminHome();
+  const refreshControl = usePullRefresh(refetch);
 
   return (
     <TabScreen title={t('admin.title')} subtitle={t('admin.subtitle')}>
@@ -32,9 +34,7 @@ export default function AdminOverviewScreen() {
         </View>
       ) : data ? (
         <ScrollScreen
-          refreshControl={
-            <RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor={palette.brand} colors={[palette.brand]} progressBackgroundColor={palette.surface} />
-          }
+          refreshControl={refreshControl}
         >
           <View style={styles.kpiGrid}>
             <KpiTile label={t('admin.kpiStudents')} value={data.kpis.activeStudents} icon="people-outline" onPress={() => router.push('/admin/people')} />

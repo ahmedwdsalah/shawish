@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { Reicon } from '@/components/ui/icon';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -72,6 +72,7 @@ const stepFields: Record<Step, (keyof FormValues)[]> = {
 
 export default function OnboardingScreen() {
   const router = useRouter();
+  const { from } = useLocalSearchParams<{ from?: string }>();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const student = useCurrentStudent();
@@ -206,7 +207,8 @@ export default function OnboardingScreen() {
 
   const back = () => {
     if (stepIndex === 0) {
-      router.replace('/welcome');
+      if (from === 'settings') router.dismissTo('/settings');
+      else router.replace('/welcome');
       return;
     }
     setStepIndex(stepIndex - 1);
@@ -348,7 +350,7 @@ export default function OnboardingScreen() {
               render={({ field }) => <SwitchRow title={t('onboarding.consentMarketing')} value={field.value} onValueChange={field.onChange} />}
             />
             <View style={styles.note}>
-              <Ionicons name="lock-closed-outline" size={16} color={palette.textFaint} />
+              <Reicon name="lock-closed-outline" size={16} color={palette.textFaint} />
               <AppText variant="caption" tone="faint" style={styles.flex}>
                 {t('help.demoNote')}
               </AppText>

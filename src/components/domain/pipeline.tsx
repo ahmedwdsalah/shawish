@@ -16,7 +16,6 @@ export function PipelineView({
   data,
   isLoading,
   isError,
-  isRefetching,
   onRefresh,
   emptyTitle,
   emptyBody,
@@ -25,8 +24,7 @@ export function PipelineView({
   data: ApplicationSummary[];
   isLoading: boolean;
   isError: boolean;
-  isRefetching: boolean;
-  onRefresh: () => void;
+  onRefresh: () => Promise<unknown>;
   emptyTitle: string;
   emptyBody: string;
   showSearch?: boolean;
@@ -84,7 +82,7 @@ export function PipelineView({
       <DataList
         data={list}
         keyExtractor={(item) => item.application.id}
-        query={{ isLoading, isError, isRefetching, refetch: onRefresh }}
+        query={{ isLoading, isError, refetch: onRefresh }}
         renderItem={({ item }) => <ApplicationCard item={item} showStudent />}
         empty={{
           icon: 'funnel-outline',

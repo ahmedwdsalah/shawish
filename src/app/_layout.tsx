@@ -2,17 +2,19 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LocaleProvider, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import ShawishLaunch from '@/features/launch/expo/ShawishLaunch';
 import { ToastProvider } from '@/components/ui/toast';
 import { useLocale } from '@/i18n/use-locale';
-import '@/i18n';
+import { useUpdatePrompt } from '@/hooks/use-update-prompt';
 import { fontFamily, palette } from '@/theme/tokens';
 
+SplashScreen.setOptions({ fade: false });
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 const queryClient = new QueryClient({
@@ -30,10 +32,9 @@ const queryClient = new QueryClient({
 
 export default function RootLayout() {
   const { direction } = useLocale();
+  useUpdatePrompt();
 
-  useEffect(() => {
-    void SplashScreen.hideAsync().catch(() => undefined);
-  }, []);
+  const [destinationLaidOut, setDestinationLaidOut] = useState(false);
 
   return (
     <GestureHandlerRootView style={styles.root}>
@@ -45,6 +46,11 @@ export default function RootLayout() {
                 <StatusBar style="light" />
                 <View style={[styles.root, { direction }]}>
                   <Stack
+                    screenLayout={({ route, children }) => (
+                      <View style={styles.root} onLayout={route.name === 'index' ? undefined : () => setDestinationLaidOut(true)}>
+                        {children}
+                      </View>
+                    )}
                     screenOptions={{
                       headerStyle: { backgroundColor: palette.ink },
                       headerTintColor: palette.text,
@@ -60,7 +66,7 @@ export default function RootLayout() {
                     <Stack.Screen name="sign-in" options={{ headerShown: false }} />
                     <Stack.Screen name="sign-up" options={{ headerShown: false }} />
                     <Stack.Screen name="forgot-password" options={{ headerShown: false }} />
-                    <Stack.Screen name="demo" options={{ headerShown: false }} />
+                    <Stack.Screen name="role-selection" options={{ headerShown: false }} />
                     <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
                     <Stack.Screen name="student" options={{ headerShown: false }} />
                     <Stack.Screen name="staff" options={{ headerShown: false }} />
@@ -73,6 +79,7 @@ export default function RootLayout() {
           </QueryClientProvider>
         </KeyboardProvider>
       </SafeAreaProvider>
+      <ShawishLaunch ready={destinationLaidOut} />
     </GestureHandlerRootView>
   );
 }

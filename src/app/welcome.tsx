@@ -21,9 +21,8 @@ export default function WelcomeScreen() {
         <View style={styles.bottom}>
           <AppText variant="display">{t('auth.entryTitle')}</AppText>
           <View style={styles.actions}>
-            <Button label={t('auth.signUp')} onPress={() => router.push('/sign-up')} style={styles.button} fullWidth />
-            <Button label={t('auth.signIn')} variant="secondary" onPress={() => router.push('/sign-in')} style={styles.button} fullWidth />
-            <Button label={t('auth.demoTitle')} variant="ghost" onPress={() => router.push('/demo')} fullWidth />
+            <Button label={t('auth.signUp')} onPress={() => router.push('/role-selection')} style={styles.button} fullWidth />
+            <Button label={t('auth.signIn')} variant="secondary" onPress={() => router.push('/role-selection')} style={styles.button} fullWidth />
           </View>
         </View>
       </View>

@@ -1,275 +1,291 @@
-import { Ionicons } from '@expo/vector-icons';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
+import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
-import { ApplicationCard, DocumentRow, TaskRow, useRelativeLabel } from '@/components/domain/cards';
-import { Button } from '@/components/ui/button';
+import type { ApplicationSummary } from '@/data/repository';
+import { DocumentRow, TaskRow, UniversityLogo } from '@/components/domain/cards';
+import { useWorkflow } from '@/components/domain/status';
+import { Button, IconButton } from '@/components/ui/button';
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/feedback';
-import { ScrollScreen, TabScreen } from '@/components/ui/screen';
-import { Avatar, Card, SectionHeader, StatusPill } from '@/components/ui/surfaces';
+import { ScrollScreen } from '@/components/ui/screen';
+import { Avatar } from '@/components/ui/surfaces';
 import { AppText } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
 import { useStudentHome } from '@/data/queries';
 import { useToggleTask } from '@/data/mutations';
-import { useSession } from '@/data/store';
-import { formatDate, formatTime } from '@/lib/format';
 import { useLocale } from '@/i18n/use-locale';
+import { formatDate, formatTime } from '@/lib/format';
 import { palette, radius, spacing } from '@/theme/tokens';
+
+function ApplicationProgress({ value, label }: { value: number; label: string }) {
+  const radiusValue = 30;
+  const circumference = 2 * Math.PI * radiusValue;
+  const bounded = Math.max(0, Math.min(value, 100));
+
+  return (
+    <View style={styles.progressMetric}>
+      <View style={styles.progressRing} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: bounded }}>
+        <Svg width={76} height={76} viewBox="0 0 76 76" style={StyleSheet.absoluteFill}>
+          <Circle cx={38} cy={38} r={radiusValue} fill="none" stroke={palette.border} strokeWidth={4} />
+          <Circle
+            cx={38}
+            cy={38}
+            r={radiusValue}
+            fill="none"
+            stroke={palette.brand}
+            strokeWidth={4}
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={circumference * (1 - bounded / 100)}
+            rotation={-90}
+            origin="38, 38"
+          />
+        </Svg>
+        <AppText variant="bodyMedium" weight="bold" align="center">{bounded}%</AppText>
+      </View>
+      <AppText variant="micro" tone="muted" numberOfLines={1}>{label}</AppText>
+    </View>
+  );
+}
+
+function ApplicationRow({
+  item,
+  onPress,
+  progress,
+  status,
+}: {
+  item: ApplicationSummary;
+  onPress: () => void;
+  progress: number;
+  status: string;
+}) {
+  const { locale } = useLocale();
+  const programName = locale === 'ar' ? item.program.nameAr : item.program.name;
+  const universityName = locale === 'ar' ? item.university.nameAr : item.university.name;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${programName}, ${universityName}, ${status}`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.applicationRow, pressed && styles.pressed]}
+    >
+      <UniversityLogo logo={item.university.logo} size={42} />
+      <View style={styles.applicationRowText}>
+        <AppText variant="bodyMedium" numberOfLines={1}>{programName}</AppText>
+        <AppText variant="caption" tone="muted" numberOfLines={1}>{universityName} · {status}</AppText>
+      </View>
+      <AppText variant="label" color={palette.textMuted}>{progress}%</AppText>
+    </Pressable>
+  );
+}
 
 export default function StudentHomeScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const { locale } = useLocale();
   const toast = useToast();
-  const session = useSession((state) => state.session);
-  const { data, isLoading, isError, refetch, isRefetching } = useStudentHome();
+  const { data, isLoading, isError, refetch } = useStudentHome();
+  const refreshControl = usePullRefresh(refetch);
   const toggleTask = useToggleTask();
-  const relative = useRelativeLabel();
+  const workflow = useWorkflow();
+  const [selectedApplicationId, setSelectedApplicationId] = useState<string>();
 
   const attention = data?.documents.filter((document) => document.status === 'rejected' || document.status === 'missing') ?? [];
   const openTasks = data?.tasks.filter((task) => task.status === 'open') ?? [];
   const upcomingAppointments = data?.appointments.filter((appointment) => new Date(appointment.startsAt).getTime() > Date.now() - 3_600_000) ?? [];
   const activeApplications = data?.applications.filter((application) => !['accepted', 'rejected', 'closed'].includes(application.application.status)) ?? [];
+  const primaryApplication = activeApplications.find((item) => item.application.id === selectedApplicationId)
+    ?? data?.nextAction?.application
+    ?? activeApplications[0]
+    ?? data?.applications.find((item) => item.application.id === selectedApplicationId)
+    ?? data?.applications[0];
+  const otherApplications = data?.applications.filter((item) => item.application.id !== primaryApplication?.application.id).slice(0, 2) ?? [];
 
   return (
-    <TabScreen title={t('home.greeting')} subtitle={data ? `${data.student.firstName} · ${t(`stage.${data.student.stage}`)}` : undefined}>
+    <SafeAreaView edges={['top']} style={styles.safe}>
       {isLoading ? (
-        <View style={styles.pad}>
-          <ListSkeleton rows={5} />
-        </View>
+        <View style={styles.loading}><ListSkeleton rows={5} /></View>
       ) : isError ? (
-        <View style={styles.pad}>
-          <ErrorState onRetry={() => refetch()} />
-        </View>
+        <View style={styles.loading}><ErrorState onRetry={() => refetch()} /></View>
       ) : data ? (
         <ScrollScreen
-          refreshControl={
-            <RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor={palette.brand} colors={[palette.brand]} progressBackgroundColor={palette.surface} />
-          }
+          contentStyle={styles.content}
+          refreshControl={refreshControl}
         >
-          {data.nextAction ? (
-            <Card style={styles.nextCard}>
-              <View style={styles.nextTop}>
-                <AppText variant="micro" tone="brand">
-                  {t('home.nextAction').toUpperCase()}
-                </AppText>
-                <StatusPill label={t('applications.missing')} tone="brand" size="sm" />
-              </View>
-              <AppText variant="heading" numberOfLines={2}>
-                {t('home.nextActionBody', {
-                  count: data.nextAction.missing,
-                  university: locale === 'ar' ? data.nextAction.application.university.nameAr : data.nextAction.application.university.name,
-                })}
-              </AppText>
-              <Button
-                label={t('home.openApplication')}
-                variant="ghost"
-                size="sm"
-                icon="arrow-forward"
-                iconPosition="trailing"
-                onPress={() => router.push(`/application/${data.nextAction?.application.application.id}`)}
-                style={styles.nextButton}
-              />
-            </Card>
-          ) : null}
-
-          <Card padded={false} style={styles.statStrip}>
-            <View style={styles.statCell}>
-              <AppText variant="title" weight="bold">
-                {activeApplications.length}
-              </AppText>
-              <AppText variant="caption" tone="muted" align="center">
-                {t('home.activeApplications')}
-              </AppText>
+          <View style={styles.topBar}>
+            <View style={styles.greeting}>
+              <AppText variant="title" weight="bold" numberOfLines={1}>{t('home.greeting')}, {data.student.firstName}</AppText>
             </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statCell}>
-              <AppText variant="title" weight="bold" color={attention.length ? palette.brand : palette.text}>
-                {attention.length}
-              </AppText>
-              <AppText variant="caption" tone="muted" align="center">
-                {t('home.documentsAttention')}
-              </AppText>
+            <View style={styles.topActions}>
+              <IconButton icon="notifications-outline" accessibilityLabel={t('nav.notifications')} badge={data.unreadNotifications} onPress={() => router.push('/notifications')} />
+              <Pressable accessibilityRole="button" accessibilityLabel={t('nav.profile')} onPress={() => router.push('/settings')}>
+                <Avatar firstName={data.student.firstName} lastName={data.student.lastName} size={36} />
+              </Pressable>
             </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statCell}>
-              <AppText variant="title" weight="bold">
-                {openTasks.length}
-              </AppText>
-              <AppText variant="caption" tone="muted" align="center">
-                {t('home.pendingTasks')}
-              </AppText>
-            </View>
-          </Card>
-
-          <View>
-            <SectionHeader
-              title={t('home.myApplications')}
-              meta={data.applications.length ? `${data.applications.length}` : undefined}
-              actionLabel={data.applications.length ? t('common.seeAll') : undefined}
-              onAction={() => router.push('/student/applications')}
-            />
-            {data.applications.length ? (
-              <View style={styles.stack}>
-                {data.applications.slice(0, 3).map((item) => (
-                  <ApplicationCard key={item.application.id} item={item} />
-                ))}
-              </View>
-            ) : (
-              <EmptyState
-                icon="school-outline"
-                title={t('home.noApplicationsTitle')}
-                body={t('home.noApplicationsBody')}
-                actionLabel={t('home.browseUniversities')}
-                onAction={() => router.push('/student/universities')}
-              />
-            )}
           </View>
 
-          {attention.length ? (
-            <View>
-              <SectionHeader
-                title={t('home.documentsAttention')}
-                actionLabel={t('common.seeAll')}
-                onAction={() => router.push('/student/documents')}
-              />
-              <Card padded={false}>
-                {attention.slice(0, 3).map((document, index) => (
-                  <View key={document.id}>
-                    {index > 0 ? <View style={styles.rowDivider} /> : null}
-                    <DocumentRow document={document} onPress={() => router.push(`/document/${document.id}`)} />
-                  </View>
-                ))}
-              </Card>
-            </View>
-          ) : null}
-
-          <View>
-            <SectionHeader title={t('home.pendingTasks')} actionLabel={t('common.seeAll')} onAction={() => router.push('/tasks')} />
-            <Card padded={false}>
-              {openTasks.length ? (
-                openTasks.slice(0, 4).map((task, index) => (
-                  <View key={task.id}>
-                    {index > 0 ? <View style={styles.rowDivider} /> : null}
-                    <TaskRow
-                      task={task}
-                      onToggle={() =>
-                        toggleTask.mutate(task.id, { onSuccess: () => toast.show(task.status === 'open' ? t('tasks.complete') : t('tasks.reopen')) })
-                      }
-                    />
-                  </View>
-                ))
-              ) : (
-                <View style={styles.emptyInCard}>
-                  <AppText variant="caption" tone="muted">
-                    {t('home.noTasks')}
-                  </AppText>
-                </View>
-              )}
-            </Card>
-          </View>
-
-          <View>
-            <SectionHeader title={t('home.appointments')} actionLabel={t('nav.calendar')} onAction={() => router.push('/calendar')} />
-            <Card padded={false}>
-              {upcomingAppointments.length ? (
-                upcomingAppointments.slice(0, 2).map((appointment, index) => (
-                  <View key={appointment.id}>
-                    {index > 0 ? <View style={styles.rowDivider} /> : null}
-                    <View style={styles.appointmentRow}>
-                      <View style={styles.dateBadge}>
-                        <AppText variant="micro" tone="brand">
-                          {formatDate(appointment.startsAt, locale, 'short').slice(0, 6)}
-                        </AppText>
-                        <AppText variant="caption" weight="semibold">
-                          {formatTime(appointment.startsAt, locale)}
-                        </AppText>
-                      </View>
-                      <View style={styles.appointmentBody}>
-                        <AppText variant="bodyMedium" numberOfLines={1}>
-                          {appointment.title}
-                        </AppText>
-                        <AppText variant="caption" tone="faint">
-                          {appointment.mode === 'online' ? t('calendar.modeOnline') : appointment.mode === 'in_person' ? t('calendar.modeInPerson') : t('calendar.modePhone')}
-                          {appointment.location ? ` · ${appointment.location}` : ''}
-                        </AppText>
-                      </View>
+          {primaryApplication ? (
+            <View style={styles.journeyGroup}>
+              <View style={styles.journey}>
+                <View style={styles.journeyTop}>
+                  <View style={styles.university}>
+                    <UniversityLogo logo={primaryApplication.university.logo} size={42} />
+                    <View style={styles.universityText}>
+                      <AppText variant="caption" tone="muted" numberOfLines={1}>
+                        {locale === 'ar' ? primaryApplication.university.nameAr : primaryApplication.university.name}
+                      </AppText>
+                      <AppText variant="label" tone="brand">{primaryApplication.application.intake}</AppText>
                     </View>
                   </View>
-                ))
-              ) : (
-                <View style={styles.emptyInCard}>
-                  <AppText variant="caption" tone="muted">
-                    {t('home.noAppointments')}
-                  </AppText>
+                  <ApplicationProgress value={workflow.progress(primaryApplication.application.status)} label={t('home.progress')} />
                 </View>
-              )}
-            </Card>
-          </View>
-
-          {data.advisor ? (
-            <Card style={styles.advisorCard}>
-              <Avatar firstName={data.advisor.firstName} lastName={data.advisor.lastName} size={44} />
-              <View style={styles.advisorBody}>
-                <AppText variant="micro" tone="faint">
-                  {t('home.advisor').toUpperCase()}
-                </AppText>
-                <AppText variant="bodyMedium">
-                  {data.advisor.firstName} {data.advisor.lastName}
-                </AppText>
-                <AppText variant="caption" tone="faint">
-                  {data.advisor.title}
-                </AppText>
+                <View style={styles.journeyText}>
+                  <AppText variant="heading" numberOfLines={2}>
+                    {locale === 'ar' ? primaryApplication.program.nameAr : primaryApplication.program.name}
+                  </AppText>
+                  <View style={styles.statusLine}>
+                    <View style={[styles.statusDot, { backgroundColor: primaryApplication.application.status === 'awaiting_documents' ? palette.brand : palette.blue }]} />
+                    <AppText variant="bodyMedium" tone="muted">{workflow.label(primaryApplication.application.status)}</AppText>
+                  </View>
+                  {data.nextAction?.application.application.id === primaryApplication.application.id ? (
+                    <AppText variant="caption" tone="muted" numberOfLines={2}>
+                      {t('home.nextActionBody', { count: data.nextAction.missing, university: locale === 'ar' ? primaryApplication.university.nameAr : primaryApplication.university.name })}
+                    </AppText>
+                  ) : null}
+                </View>
+                <View style={styles.journeyFooter}>
+                  <Button label={t('home.openApplication')} variant="primary" onPress={() => router.push(`/application/${primaryApplication.application.id}`)} fullWidth />
+                </View>
               </View>
-              <Button
-                label={t('home.messageAdvisor')}
-                variant="secondary"
-                size="sm"
-                icon="chatbubble-outline"
-                onPress={() => {
-                  const thread = data.threads[0];
-                  if (thread) router.push(`/chat/${thread.thread.id}`);
-                  else router.push('/student/messages');
-                }}
-              />
-            </Card>
+              {otherApplications.length ? (
+                <View style={styles.applicationPicker}>
+                  {otherApplications.map((item) => (
+                    <ApplicationRow
+                      key={item.application.id}
+                      item={item}
+                      progress={workflow.progress(item.application.status)}
+                      status={workflow.label(item.application.status)}
+                      onPress={() => setSelectedApplicationId(item.application.id)}
+                    />
+                  ))}
+                </View>
+              ) : null}
+              <Pressable accessibilityRole="button" onPress={() => router.push('/student/applications')} style={styles.seeAll}>
+                <AppText variant="label" tone="muted">{t('home.myApplications')} ({data.applications.length})</AppText>
+                <AppText variant="label" tone="brand">{t('common.seeAll')}</AppText>
+              </Pressable>
+            </View>
+          ) : (
+            <EmptyState icon="school-outline" title={t('home.noApplicationsTitle')} body={t('home.noApplicationsBody')} actionLabel={t('home.browseUniversities')} onAction={() => router.push('/student/universities')} />
+          )}
+
+          {attention.length || openTasks.length || upcomingAppointments.length ? (
+            <View style={styles.section}>
+              <View style={styles.sectionHeading}>
+                <AppText variant="heading">{t('home.nextAction')}</AppText>
+                <AppText variant="caption" tone="muted">{attention.length + openTasks.length + upcomingAppointments.length}</AppText>
+              </View>
+              {attention.length ? (
+                <View style={styles.actionGroup}>
+                  {attention.slice(0, 2).map((document, index) => (
+                    <View key={document.id} style={index ? styles.divided : undefined}>
+                      <DocumentRow document={document} onPress={() => router.push(`/document/${document.id}`)} />
+                    </View>
+                  ))}
+                  <Pressable onPress={() => router.push('/student/documents')} accessibilityRole="button" style={styles.inlineAction}>
+                    <AppText variant="label" tone="brand">{t('home.documentsAttention')}</AppText>
+                    <AppText variant="caption" tone="muted">{t('common.seeAll')}</AppText>
+                  </Pressable>
+                </View>
+              ) : null}
+              {openTasks.length ? (
+                <View style={styles.actionGroup}>
+                  {openTasks.slice(0, 2).map((task, index) => (
+                    <View key={task.id} style={index ? styles.divided : undefined}>
+                      <TaskRow task={task} onPress={() => router.push('/tasks')} onToggle={() => toggleTask.mutate(task.id, { onSuccess: () => toast.show(t('tasks.complete')) })} />
+                    </View>
+                  ))}
+                  <Pressable onPress={() => router.push('/tasks')} accessibilityRole="button" style={styles.inlineAction}>
+                    <AppText variant="label" tone="brand">{t('home.pendingTasks')}</AppText>
+                    <AppText variant="caption" tone="muted">{t('common.seeAll')}</AppText>
+                  </Pressable>
+                </View>
+              ) : null}
+              {upcomingAppointments.length ? (
+                <View style={styles.actionGroup}>
+                  {upcomingAppointments.slice(0, 2).map((appointment) => (
+                    <Pressable key={appointment.id} accessibilityRole="button" onPress={() => router.push('/calendar')} style={({ pressed }) => [styles.appointmentRow, pressed && styles.pressed]}>
+                      <View style={styles.appointmentDate}>
+                        <AppText variant="micro" tone="brand">{formatDate(appointment.startsAt, locale, 'short').slice(0, 6)}</AppText>
+                        <AppText variant="caption" weight="semibold">{formatTime(appointment.startsAt, locale)}</AppText>
+                      </View>
+                      <View style={styles.appointmentBody}>
+                        <AppText variant="bodyMedium" numberOfLines={1}>{appointment.title}</AppText>
+                        <AppText variant="caption" tone="muted" numberOfLines={1}>{appointment.mode === 'online' ? t('calendar.modeOnline') : appointment.mode === 'in_person' ? t('calendar.modeInPerson') : t('calendar.modePhone')}{appointment.location ? ` · ${appointment.location}` : ''}</AppText>
+                      </View>
+                    </Pressable>
+                  ))}
+                </View>
+              ) : null}
+            </View>
           ) : null}
 
-          <View style={styles.footerMeta}>
-            <Ionicons name="sync-outline" size={13} color={palette.textFaint} />
-            <AppText variant="caption" tone="faint">
-              {t('app.demoBanner')} · {session?.isDemo ? t('app.demoMode') : ''} {relative(data.student.lastActivityAt)}
-            </AppText>
-          </View>
+          {data.advisor ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={`${t('home.messageAdvisor')}, ${data.advisor.firstName} ${data.advisor.lastName}`} onPress={() => {
+              const thread = data.threads[0];
+              if (thread) router.push(`/chat/${thread.thread.id}`);
+              else router.push('/student/messages');
+            }} style={({ pressed }) => [styles.advisor, pressed && styles.pressed]}>
+              <Avatar firstName={data.advisor.firstName} lastName={data.advisor.lastName} size={42} />
+              <View style={styles.advisorBody}>
+                <AppText variant="bodyMedium">{data.advisor.firstName} {data.advisor.lastName}</AppText>
+                <AppText variant="caption" tone="muted" numberOfLines={1}>{data.advisor.title}</AppText>
+              </View>
+              <AppText variant="label" tone="brand">{t('home.messageAdvisor')}</AppText>
+            </Pressable>
+          ) : null}
         </ScrollScreen>
       ) : null}
-    </TabScreen>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  pad: { padding: spacing.xl },
-  stack: { gap: spacing.lg },
-  nextCard: { gap: spacing.md, borderColor: 'rgba(30,215,96,0.4)', backgroundColor: palette.brandWash },
-  nextTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  nextButton: { alignSelf: 'flex-start', marginStart: -spacing.lg },
-  statStrip: { flexDirection: 'row', alignItems: 'stretch' },
-  statCell: { flex: 1, paddingVertical: spacing.lg, paddingHorizontal: spacing.md, alignItems: 'center', gap: 2 },
-  statDivider: { width: StyleSheet.hairlineWidth, backgroundColor: palette.border, marginVertical: spacing.lg },
-  rowDivider: { height: StyleSheet.hairlineWidth, backgroundColor: palette.border, marginStart: spacing.xl },
-  emptyInCard: { padding: spacing.xl },
-  appointmentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, padding: spacing.xl },
-  dateBadge: {
-    width: 58,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.sm,
-    backgroundColor: palette.brandWash,
-    alignItems: 'center',
-    gap: 1,
-  },
-  appointmentBody: { flex: 1, gap: 1 },
-  advisorCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  advisorBody: { flex: 1, gap: 1 },
-  footerMeta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, justifyContent: 'center' },
+  safe: { flex: 1, backgroundColor: palette.ink },
+  loading: { padding: spacing.xl },
+  content: { paddingTop: spacing.sm, gap: spacing['3xl'] },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.lg },
+  greeting: { flex: 1, gap: 2 },
+  topActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  journeyGroup: { gap: spacing.lg },
+  journey: { backgroundColor: palette.surfaceRaised, borderRadius: radius.xl, padding: spacing.xl, gap: spacing.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' },
+  journeyTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.lg },
+  university: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  universityText: { flex: 1, gap: 2 },
+  progressRing: { width: 76, height: 76, alignItems: 'center', justifyContent: 'center' },
+  progressMetric: { alignItems: 'center', gap: spacing.xs },
+  journeyText: { gap: spacing.sm },
+  statusLine: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  statusDot: { width: 7, height: 7, borderRadius: 4 },
+  journeyFooter: { paddingTop: spacing.xs },
+  applicationPicker: { gap: spacing.xs },
+  actionGroup: { gap: spacing.xs },
+  applicationRow: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.sm, borderRadius: radius.md },
+  applicationRowText: { flex: 1, gap: 2 },
+  seeAll: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: spacing.xs },
+  section: { gap: spacing.lg },
+  sectionHeading: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
+  divided: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.border },
+  inlineAction: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: spacing.xl, paddingTop: spacing.md },
+  appointmentRow: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  appointmentDate: { width: 58, alignItems: 'center', gap: 1 },
+  appointmentBody: { flex: 1, gap: 2 },
+  advisor: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.border },
+  advisorBody: { flex: 1, gap: 2 },
+  pressed: { opacity: 0.75 },
 });

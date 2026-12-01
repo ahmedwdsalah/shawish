@@ -1,23 +1,25 @@
-import { Ionicons } from '@expo/vector-icons';
+import { LayoutAnimation, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { universityCampusImages, UniversityCampusPhoto } from '@/components/domain/university-campus';
 import { UniversityLogo } from '@/components/domain/cards';
-import { Button } from '@/components/ui/button';
+import { Button, IconButton } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/feedback';
 import { SelectField } from '@/components/ui/form';
 import { ScrollScreen, StickyFooter } from '@/components/ui/screen';
-import { Card, Divider, SectionHeader } from '@/components/ui/surfaces';
+import { Divider } from '@/components/ui/surfaces';
 import { AppText } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useSaveApplication } from '@/data/mutations';
 import { useApplication, useConfig, usePrograms, useUniversities } from '@/data/queries';
-import { useCurrentStudent, useSession } from '@/data/store';
+import { useCurrentStudent } from '@/data/store';
 import { formatMoney } from '@/lib/format';
 import { useLocale } from '@/i18n/use-locale';
-import { palette, spacing } from '@/theme/tokens';
+import { palette, radius, spacing } from '@/theme/tokens';
 
 export default function NewApplicationScreen() {
   const router = useRouter();
@@ -29,8 +31,8 @@ export default function NewApplicationScreen() {
   const { t } = useTranslation();
   const { locale } = useLocale();
   const toast = useToast();
+  const reducedMotion = useReducedMotion();
   const student = useCurrentStudent();
-  const session = useSession((state) => state.session);
   const universities = useUniversities();
   const { data: config } = useConfig();
   const draft = useApplication(draftId);
@@ -40,8 +42,12 @@ export default function NewApplicationScreen() {
   const [universityId, setUniversityId] = useState<string>(paramUniversityId ?? '');
   const [programId, setProgramId] = useState<string>(paramProgramId ?? '');
   const [intake, setIntake] = useState<string>('');
-
   const programs = usePrograms(universityId ? { universityId } : {});
+
+  const transition = (next: number) => {
+    if (!reducedMotion && Platform.OS !== 'web') LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setStep(next);
+  };
 
   useEffect(() => {
     if (draft.data && !universityId && !programId) {
@@ -57,64 +63,72 @@ export default function NewApplicationScreen() {
   useEffect(() => {
     if (program && !intake) setIntake(program.intakes[0] ?? '');
   }, [program, intake]);
+
   const requirements = useMemo(
     () => (config?.requirements ?? []).filter((requirement) => requirement.active && program && requirement.appliesTo.includes(program.degree)),
     [config, program],
   );
 
   const canContinue = step === 0 ? Boolean(university && program) : step === 1 ? Boolean(intake) : Boolean(program);
+  const cancel = () => router.canGoBack() ? router.back() : router.replace('/');
 
   const submit = async (status: 'draft' | 'submitted') => {
-    if (!student || !program || !university) return;
-    const id = await saveApplication.mutateAsync({
-      draftId: draftId,
-      studentId: student.id,
-      programId: program.id,
-      universityId: university.id,
-      intake,
-      status,
-    });
-    if (status === 'draft') {
-      toast.show(t('applications.draftSaved'));
-      router.back();
-      return;
+    if (!student || !program || !university || saveApplication.isPending) return;
+    try {
+      const applicationId = await saveApplication.mutateAsync({
+        draftId,
+        studentId: student.id,
+        programId: program.id,
+        universityId: university.id,
+        intake,
+        status,
+      });
+      if (status === 'draft') {
+        toast.show(t('applications.draftSaved'));
+        router.back();
+        return;
+      }
+      toast.show(t('applications.submitted'));
+      router.replace(`/application/${applicationId}`);
+    } catch {
+      toast.show(t('applications.submitFailed'));
     }
-    toast.show(t('applications.submitted'));
-    router.replace(`/application/${id}`);
   };
 
   if (!student) {
     return (
       <>
-        <Stack.Screen options={{ title: t('applications.newApplication') }} />
-        <EmptyState icon="lock-closed-outline" title={t('app.restrictedTitle')} body={t('app.restrictedBody')} />
+        <Stack.Screen options={{ headerShown: false }} />
+        <SafeAreaView edges={['top']} style={styles.safe}>
+          <View style={styles.header}><Button label={t('common.cancel')} variant="ghost" onPress={cancel} haptic="none" /></View>
+          <EmptyState icon="lock-closed-outline" title={t('app.restrictedTitle')} body={t('app.restrictedBody')} />
+        </SafeAreaView>
       </>
     );
   }
 
+  const stepLabels = [t('applications.stepProgram'), t('applications.stepDetails'), t('applications.stepReview')];
+
   return (
     <>
-      <Stack.Screen
-        options={{
-          title: draftId ? t('applications.editDraft') : t('applications.newApplication'),
-          headerLeft: () => (
-            <Button label={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} haptic="none" />
-          ),
-        }}
-      />
-      <View style={styles.root}>
-        <View style={styles.steps}>
-          {[t('applications.stepProgram'), t('applications.stepDetails'), t('applications.stepReview')].map((entry, index) => (
-            <View key={entry} style={styles.stepItem}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <SafeAreaView edges={['top']} style={styles.safe}>
+        <View style={styles.header}>
+          <Button label={t('common.cancel')} variant="ghost" size="sm" onPress={cancel} haptic="none" />
+          <AppText variant="caption" tone="muted">{step + 1} / {stepLabels.length}</AppText>
+        </View>
+        <View style={styles.stepper}>
+          {stepLabels.map((label, index) => (
+            <View key={label} style={styles.stepItem}>
               <View style={[styles.stepBar, { backgroundColor: index <= step ? palette.brand : palette.border }]} />
-              <AppText variant="micro" tone={index <= step ? 'brand' : 'faint'} numberOfLines={1}>
-                {entry}
-              </AppText>
+              <AppText variant="micro" tone={index === step ? 'brand' : 'faint'} numberOfLines={1}>{label}</AppText>
             </View>
           ))}
         </View>
 
-        <ScrollScreen bottomInset={false}>
+        <ScrollScreen bottomInset={false} contentStyle={styles.content}>
+          <AppText variant="title" weight="bold">{stepLabels[step]}</AppText>
+
           {step === 0 ? (
             <>
               <SelectField
@@ -128,23 +142,22 @@ export default function NewApplicationScreen() {
                   hint: `${entry.city} · ${t('universities.tuitionFrom', { amount: entry.tuitionFromUsd })}`,
                 }))}
                 onSelect={(value) => {
+                  if (!reducedMotion && Platform.OS !== 'web') LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
                   setUniversityId(value);
                   setProgramId('');
                   setIntake('');
                 }}
               />
               {university ? (
-                <Card style={styles.uniCard}>
-                  <UniversityLogo logo={university.logo} size={40} />
-                  <View style={styles.uniBody}>
-                    <AppText variant="bodyMedium" numberOfLines={1}>
-                      {locale === 'ar' ? university.nameAr : university.name}
-                    </AppText>
-                    <AppText variant="caption" tone="faint" numberOfLines={1}>
-                      {university.city} · {university.country}
-                    </AppText>
+                <View style={styles.universityPreview}>
+                  {universityCampusImages(university.logo).length ? (
+                    <UniversityCampusPhoto logo={university.logo} style={styles.campusPreview} accessibilityLabel={t('universities.campusPhoto', { name: locale === 'ar' ? university.nameAr : university.name })} />
+                  ) : <UniversityLogo logo={university.logo} size={48} />}
+                  <View style={styles.previewText}>
+                    <AppText variant="bodyMedium" numberOfLines={1}>{locale === 'ar' ? university.nameAr : university.name}</AppText>
+                    <AppText variant="caption" tone="muted">{university.city} · {university.country}</AppText>
                   </View>
-                </Card>
+                </View>
               ) : null}
               <SelectField
                 label={t('applications.chooseProgram')}
@@ -154,182 +167,138 @@ export default function NewApplicationScreen() {
                 searchable
                 options={(programs.data ?? []).map((entry) => ({
                   value: entry.id,
-                  label: `${locale === 'ar' ? entry.nameAr : entry.name}`,
-                  hint: `${t(`degree.${entry.degree}`)} · ${t('universities.years', { count: entry.durationYears }).replace(/ /g, '\u00a0')} · ${t(`studyLanguage.${entry.language}`)}`,
+                  label: locale === 'ar' ? entry.nameAr : entry.name,
+                  hint: `${t(`degree.${entry.degree}`)} · ${t('universities.years', { count: entry.durationYears })} · ${t(`studyLanguage.${entry.language}`)}`,
                 }))}
                 onSelect={(value) => {
-                  setProgramId(value);
                   const selected = programs.data?.find((entry) => entry.id === value);
+                  setProgramId(value);
                   setIntake(selected?.intakes[0] ?? '');
                 }}
               />
-              {!universityId ? (
-                <AppText variant="caption" tone="faint">
-                  {t('universities.catalogNote')}
-                </AppText>
+              {program ? (
+                <View style={styles.programPreview}>
+                  <AppText variant="heading" numberOfLines={2}>{locale === 'ar' ? program.nameAr : program.name}</AppText>
+                  <AppText variant="caption" tone="muted">{t(`degree.${program.degree}`)} · {t('universities.years', { count: program.durationYears })} · {t(`studyLanguage.${program.language}`)}</AppText>
+                  <AppText variant="bodyMedium" tone="brand">{formatMoney(program.tuitionFromUsd, locale)} / year</AppText>
+                </View>
               ) : null}
             </>
           ) : null}
 
           {step === 1 && program && university ? (
             <>
-              <Card style={styles.summaryCard}>
-                <AppText variant="micro" tone="faint">
-                  {t('applications.program').toUpperCase()}
-                </AppText>
-                <AppText variant="heading" numberOfLines={2}>
-                  {locale === 'ar' ? program.nameAr : program.name}
-                </AppText>
-                <AppText variant="caption" tone="muted">
-                  {locale === 'ar' ? university.nameAr : university.name} · {t(`degree.${program.degree}`)} · {formatMoney(program.tuitionFromUsd, locale)}
-                </AppText>
-              </Card>
-
-              <SelectField
-                label={t('applications.intake')}
-                value={intake || null}
-                placeholder={t('applications.intake')}
-                options={program.intakes.map((value) => ({ value, label: value }))}
-                onSelect={setIntake}
-              />
-
-              <View>
-                <SectionHeader title={t('applications.requirements')} meta={t('universities.requirementsNote')} />
-                <Card padded={false}>
-                  {requirements.map((requirement, index) => (
-                    <View key={requirement.id}>
-                      {index > 0 ? <Divider inset={spacing.xl} /> : null}
-                      <View style={styles.requirementRow}>
-                        <Ionicons name="document-outline" size={16} color={requirement.required ? palette.brand : palette.textFaint} />
-                        <View style={styles.requirementBody}>
-                          <AppText variant="bodyMedium" numberOfLines={1}>
-                            {t(requirement.labelKey)}
-                          </AppText>
-                          {requirement.descriptionKey ? (
-                            <AppText variant="caption" tone="faint" numberOfLines={2}>
-                              {t(requirement.descriptionKey)}
-                            </AppText>
-                          ) : null}
-                        </View>
-                        <AppText variant="caption" tone={requirement.required ? 'brand' : 'faint'}>
-                          {requirement.required ? t('common.required') : t('common.optional')}
-                        </AppText>
-                      </View>
-                    </View>
+              <View style={styles.programPreview}>
+                <AppText variant="caption" tone="muted">{locale === 'ar' ? university.nameAr : university.name}</AppText>
+                <AppText variant="heading" numberOfLines={2}>{locale === 'ar' ? program.nameAr : program.name}</AppText>
+                <AppText variant="caption" tone="brand">{formatMoney(program.tuitionFromUsd, locale)} / year</AppText>
+              </View>
+              <View style={styles.intakeBlock}>
+                <AppText variant="label" tone="muted">{t('applications.intake')}</AppText>
+                <View style={styles.intakeOptions}>
+                  {program.intakes.map((option) => (
+                    <Pressable key={option} accessibilityRole="radio" accessibilityState={{ checked: intake === option }} onPress={() => setIntake(option)} style={[styles.intakeOption, intake === option && styles.intakeOptionSelected]}>
+                      <AppText variant="bodyMedium" color={intake === option ? palette.textInverse : palette.text}>{option}</AppText>
+                    </Pressable>
                   ))}
-                </Card>
+                </View>
+              </View>
+              <View style={styles.requirements}>
+                <View style={styles.requirementsHeading}>
+                  <AppText variant="heading">{t('applications.requirements')}</AppText>
+                  <AppText variant="caption" tone="muted">{requirements.filter((entry) => entry.required).length}</AppText>
+                </View>
+                {requirements.map((requirement, index) => (
+                  <View key={requirement.id} style={[styles.requirementRow, index > 0 && styles.requirementDivider]}>
+                    <View style={[styles.requirementMark, { backgroundColor: requirement.required ? palette.brand : palette.border }]} />
+                    <View style={styles.requirementText}>
+                      <AppText variant="bodyMedium" numberOfLines={1}>{t(requirement.labelKey)}</AppText>
+                      {requirement.descriptionKey ? <AppText variant="caption" tone="muted" numberOfLines={2}>{t(requirement.descriptionKey)}</AppText> : null}
+                    </View>
+                    <AppText variant="micro" tone={requirement.required ? 'brand' : 'muted'}>{requirement.required ? t('common.required') : t('common.optional')}</AppText>
+                  </View>
+                ))}
               </View>
             </>
           ) : null}
 
           {step === 2 && program && university ? (
             <>
-              <Card style={styles.reviewCard}>
-                <SectionHeader title={t('applications.reviewTitle')} meta={t('applications.submitHint')} style={styles.noMargin} />
-                <View style={styles.reviewRow}>
-                  <AppText variant="caption" tone="muted">
-                    {t('applications.university')}
-                  </AppText>
-                  <AppText variant="caption" numberOfLines={1} style={styles.reviewValue}>
-                    {locale === 'ar' ? university.nameAr : university.name}
-                  </AppText>
+              <View style={styles.reviewSummary}>
+                <View style={styles.reviewUniversity}>
+                  <UniversityLogo logo={university.logo} size={48} />
+                  <View style={styles.previewText}>
+                    <AppText variant="bodyMedium" numberOfLines={2}>{locale === 'ar' ? university.nameAr : university.name}</AppText>
+                    <AppText variant="caption" tone="muted">{university.city} · {university.country}</AppText>
+                  </View>
                 </View>
                 <Divider />
-                <View style={styles.reviewRow}>
-                  <AppText variant="caption" tone="muted">
-                    {t('applications.program')}
-                  </AppText>
-                  <AppText variant="caption" numberOfLines={1} style={styles.reviewValue}>
-                    {locale === 'ar' ? program.nameAr : program.name}
-                  </AppText>
+                <View style={styles.reviewLine}>
+                  <AppText variant="caption" tone="muted">{t('applications.program')}</AppText>
+                  <AppText variant="bodyMedium" numberOfLines={2} style={styles.reviewValue}>{locale === 'ar' ? program.nameAr : program.name}</AppText>
                 </View>
-                <Divider />
-                <View style={styles.reviewRow}>
-                  <AppText variant="caption" tone="muted">
-                    {t('applications.intake')}
-                  </AppText>
-                  <AppText variant="caption" numberOfLines={1} style={styles.reviewValue}>
-                    {intake}
-                  </AppText>
+                <View style={styles.reviewLine}>
+                  <AppText variant="caption" tone="muted">{t('applications.intake')}</AppText>
+                  <AppText variant="bodyMedium" style={styles.reviewValue}>{intake}</AppText>
                 </View>
-                <Divider />
-                <View style={styles.reviewRow}>
-                  <AppText variant="caption" tone="muted">
-                    {t('roles.student')}
-                  </AppText>
-                  <AppText variant="caption" numberOfLines={1} style={styles.reviewValue}>
-                    {student.firstName} {student.lastName}
-                  </AppText>
+                <View style={styles.reviewLine}>
+                  <AppText variant="caption" tone="muted">{t('applications.tuition')}</AppText>
+                  <AppText variant="bodyMedium" tone="brand" style={styles.reviewValue}>{formatMoney(program.tuitionFromUsd, locale)} / year</AppText>
                 </View>
-                <Divider />
-                <View style={styles.reviewRow}>
-                  <AppText variant="caption" tone="muted">
-                    {t('applications.assignedTo')}
-                  </AppText>
-                  <AppText variant="caption" numberOfLines={1} style={styles.reviewValue}>
-                    {draft.data?.advisor ? `${draft.data.advisor.firstName} ${draft.data.advisor.lastName}` : t('common.unknown')}
-                  </AppText>
+                <View style={styles.reviewLine}>
+                  <AppText variant="caption" tone="muted">{t('roles.student')}</AppText>
+                  <AppText variant="bodyMedium" numberOfLines={1} style={styles.reviewValue}>{student.firstName} {student.lastName}</AppText>
                 </View>
-              </Card>
+              </View>
+              <AppText variant="caption" tone="muted">{t('applications.submitHint')}</AppText>
             </>
           ) : null}
         </ScrollScreen>
 
-        <StickyFooter>
+        <StickyFooter style={styles.footer}>
           <View style={styles.footerRow}>
-            {step > 0 ? (
-              <Button label={t('common.back')} variant="secondary" onPress={() => setStep(step - 1)} style={styles.footerButton} />
-            ) : null}
+            {step > 0 ? <Button label={t('common.back')} variant="secondary" onPress={() => transition(step - 1)} style={styles.footerButton} /> : null}
             {step < 2 ? (
-              <Button
-                label={t('common.next')}
-                disabled={!canContinue}
-                onPress={() => setStep(step + 1)}
-                style={styles.footerButton}
-              />
+              <Button label={t('common.next')} disabled={!canContinue} onPress={() => transition(step + 1)} style={styles.footerButton} />
             ) : (
               <>
-                <Button
-                  label={t('applications.saveDraft')}
-                  variant="secondary"
-                  onPress={() => { void submit('draft'); }}
-                  loading={saveApplication.isPending}
-                  style={styles.footerButton}
-                />
-                <Button
-                  label={t('common.submit')}
-                  onPress={() => { void submit('submitted'); }}
-                  loading={saveApplication.isPending}
-                  style={styles.footerButton}
-                />
+                <Button label={t('applications.saveDraft')} variant="secondary" onPress={() => { void submit('draft'); }} loading={saveApplication.isPending} style={styles.footerButton} />
+                <Button label={t('common.submit')} onPress={() => { void submit('submitted'); }} loading={saveApplication.isPending} style={styles.footerButton} />
               </>
             )}
           </View>
-          {session?.role !== 'student' ? (
-            <AppText variant="caption" tone="faint" align="center">
-              {t('app.demoBanner')}
-            </AppText>
-          ) : null}
         </StickyFooter>
-      </View>
+      </SafeAreaView>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: palette.ink },
-  steps: { flexDirection: 'row', gap: spacing.md, paddingHorizontal: spacing.xl, paddingTop: spacing.lg },
-  stepItem: { flex: 1, gap: 5 },
-  stepBar: { height: 3, borderRadius: 2 },
-  uniCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  uniBody: { flex: 1, gap: 1 },
-  summaryCard: { gap: spacing.sm },
-  requirementRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingHorizontal: spacing.xl, paddingVertical: spacing.lg },
-  requirementBody: { flex: 1, gap: 1 },
-  reviewCard: { gap: spacing.md },
-  noMargin: { marginBottom: spacing.xs },
-  reviewRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  safe: { flex: 1, backgroundColor: palette.ink },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.xl, paddingVertical: spacing.sm },
+  stepper: { flexDirection: 'row', gap: spacing.md, paddingHorizontal: spacing.xl, paddingBottom: spacing.md },
+  stepItem: { flex: 1, gap: spacing.xs },
+  stepBar: { height: 3, borderRadius: radius.pill },
+  content: { paddingTop: spacing.lg, paddingBottom: spacing.xl, gap: spacing['2xl'] },
+  universityPreview: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  campusPreview: { width: 76, height: 60, borderRadius: radius.md, backgroundColor: palette.surfaceRaised },
+  previewText: { flex: 1, gap: 2 },
+  programPreview: { gap: spacing.sm, paddingVertical: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.border, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.border },
+  intakeBlock: { gap: spacing.md },
+  intakeOptions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  intakeOption: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.xl, borderRadius: radius.pill, backgroundColor: palette.surfaceRaised },
+  intakeOptionSelected: { backgroundColor: '#FFFFFF' },
+  requirements: { gap: spacing.md },
+  requirementsHeading: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
+  requirementRow: { minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  requirementDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.border },
+  requirementMark: { width: 7, height: 7, borderRadius: 4 },
+  requirementText: { flex: 1, gap: 2 },
+  reviewSummary: { gap: spacing.lg },
+  reviewUniversity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  reviewLine: { minHeight: 38, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.lg },
   reviewValue: { flex: 1, textAlign: 'right' },
-  footerRow: { flexDirection: 'row', gap: spacing.lg },
+  footer: { paddingTop: spacing.md },
+  footerRow: { flexDirection: 'row', gap: spacing.md },
   footerButton: { flex: 1 },
 });

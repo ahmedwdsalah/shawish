@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Reicon } from '@/components/ui/icon';
 import { Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -148,7 +148,7 @@ export default function CalendarScreen() {
                 <View key={task.id}>
                   {index > 0 ? <View style={styles.divider} /> : null}
                   <View style={styles.taskRow}>
-                    <Ionicons name={task.status === 'done' ? 'checkmark-circle' : 'ellipse-outline'} size={16} color={task.status === 'done' ? palette.green : palette.textFaint} />
+                    <Reicon name={task.status === 'done' ? 'checkmark-circle' : 'ellipse-outline'} size={16} color={task.status === 'done' ? palette.green : palette.textFaint} />
                     <View style={styles.appointmentBody}>
                       <AppText variant="bodyMedium" numberOfLines={2}>
                         {task.title}

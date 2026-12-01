@@ -1,19 +1,19 @@
-import { Ionicons } from '@expo/vector-icons';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
+import { Reicon } from '@/components/ui/icon';
 import { FlashList } from '@shopify/flash-list';
-import { RefreshControl, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/feedback';
-import { layout, palette, spacing } from '@/theme/tokens';
+import { layout, spacing } from '@/theme/tokens';
 
 export interface ListQueryState {
   isLoading: boolean;
   isError: boolean;
-  isRefetching: boolean;
-  refetch: () => void;
+  refetch: () => Promise<unknown>;
 }
 
 export interface ListEmptyState {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: keyof typeof Reicon.glyphMap;
   title: string;
   body?: string;
   actionLabel?: string;
@@ -33,6 +33,8 @@ export interface DataListProps<T> {
   contentStyle?: StyleProp<ViewStyle>;
   padded?: boolean;
   extraData?: unknown;
+  numColumns?: number;
+  masonry?: boolean;
 }
 
 /**
@@ -52,7 +54,11 @@ export function DataList<T>({
   contentStyle,
   padded = true,
   extraData,
+  numColumns,
+  masonry,
 }: DataListProps<T>) {
+  const refreshControl = usePullRefresh(query.refetch);
+
   if (query.isLoading) {
     return (
       <View style={styles.pad}>
@@ -74,6 +80,8 @@ export function DataList<T>({
       data={data}
       keyExtractor={keyExtractor}
       renderItem={renderItem}
+      numColumns={numColumns}
+      masonry={masonry}
       keyboardShouldPersistTaps="handled"
       extraData={extraData}
       showsVerticalScrollIndicator={false}
@@ -90,15 +98,7 @@ export function DataList<T>({
           onAction={empty.onAction}
         />
       }
-      refreshControl={
-        <RefreshControl
-          refreshing={query.isRefetching}
-          onRefresh={() => query.refetch()}
-          tintColor={palette.brand}
-          colors={[palette.brand]}
-          progressBackgroundColor={palette.surface}
-        />
-      }
+      refreshControl={refreshControl}
     />
   );
 }

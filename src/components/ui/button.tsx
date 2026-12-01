@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Reicon } from '@/components/ui/icon';
 import * as Haptics from 'expo-haptics';
 import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -12,7 +12,7 @@ export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> 
   label: string;
   variant?: Variant;
   size?: Size;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: keyof typeof Reicon.glyphMap;
   iconPosition?: 'leading' | 'trailing';
   loading?: boolean;
   fullWidth?: boolean;
@@ -84,11 +84,11 @@ export function Button({
         <ActivityIndicator size="small" color={variant === 'primary' ? '#000000' : palette.text} />
       ) : (
         <View style={styles.content}>
-          {icon && iconPosition === 'leading' ? <Ionicons name={icon} size={iconSize} color={labelTone[variant]} /> : null}
+          {icon && iconPosition === 'leading' ? <Reicon name={icon} size={iconSize} color={labelTone[variant]} /> : null}
           <AppText variant={size === 'sm' ? 'label' : 'bodyMedium'} weight="bold" color={labelTone[variant]} numberOfLines={1}>
             {label}
           </AppText>
-          {icon && iconPosition === 'trailing' ? <Ionicons name={icon} size={iconSize} color={labelTone[variant]} /> : null}
+          {icon && iconPosition === 'trailing' ? <Reicon name={icon} size={iconSize} color={labelTone[variant]} /> : null}
         </View>
       )}
     </Pressable>
@@ -96,7 +96,7 @@ export function Button({
 }
 
 export interface IconButtonProps {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: keyof typeof Reicon.glyphMap;
   onPress?: () => void;
   accessibilityLabel: string;
   size?: number;
@@ -130,7 +130,7 @@ export function IconButton({ icon, onPress, accessibilityLabel, size = 36, iconS
         },
       ]}
     >
-      <Ionicons name={icon} size={iconSize} color={palette.text} />
+      <Reicon name={icon} size={iconSize} color={palette.text} />
       {badge && badge > 0 ? (
         <View style={styles.badge}>
           <AppText variant="micro" weight="bold" color={palette.brandInk}>

@@ -18,7 +18,7 @@ export default function StaffStudentsScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const staffId = useSession((state) => state.session?.staffId);
-  const { data, isLoading, isError, refetch, isRefetching } = useStudents();
+  const { data, isLoading, isError, refetch } = useStudents();
   const [mode, setMode] = useState<Mode>('mine');
   const [query, setQuery] = useState('');
 
@@ -55,7 +55,7 @@ export default function StaffStudentsScreen() {
       <DataList
         data={list}
         keyExtractor={(item) => item.student.id}
-        query={{ isLoading, isError, isRefetching, refetch }}
+        query={{ isLoading, isError, refetch }}
         skeletonRows={5}
         separator={spacing.md}
         renderItem={({ item }) => (

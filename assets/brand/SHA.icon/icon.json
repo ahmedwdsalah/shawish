@@ -1,7 +1,13 @@
 {
   "fill" : {
-    "automatic-gradient" : "display-p3:1.00000,1.00000,1.00000,1.00000"
+    "solid" : "display-p3:1.00000,1.00000,1.00000,1.00000"
   },
+  "fill-specializations" : [
+    {
+      "appearance" : "dark",
+      "value" : { "solid" : "display-p3:1.00000,1.00000,1.00000,1.00000" }
+    }
+  ],
   "groups" : [
     {
       "layers" : [
