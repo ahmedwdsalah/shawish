@@ -174,7 +174,7 @@ export default function ChatScreen() {
               onPress={send}
               style={[styles.sendButton, { opacity: draft.trim() || pendingAttachment ? 1 : 0.4 }]}
             >
-              <Reicon name={isRTL ? 'arrow-back' : 'arrow-forward'} size={18} color={palette.brandInk} />
+              <Reicon name="arrow-forward" size={18} color={palette.brandInk} />
             </Pressable>
           </View>
         </KeyboardStickyView>

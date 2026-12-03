@@ -47,7 +47,7 @@ export default function RootLayout() {
                 <View style={[styles.root, { direction }]}>
                   <Stack
                     screenLayout={({ route, children }) => (
-                      <View style={styles.root} onLayout={route.name === 'index' ? undefined : () => setDestinationLaidOut(true)}>
+                      <View style={[styles.root, { direction }]} onLayout={route.name === 'index' ? undefined : () => setDestinationLaidOut(true)}>
                         {children}
                       </View>
                     )}

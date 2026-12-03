@@ -66,6 +66,7 @@ export function Field({
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(Boolean(secure));
   const isRTL = useIsRTL();
+  const inputIsLTR = secure || keyboardType === 'email-address' || keyboardType === 'phone-pad' || keyboardType === 'numeric' || keyboardType === 'number-pad' || keyboardType === 'decimal-pad' || autoComplete === 'email' || autoComplete === 'tel';
   const { t } = useTranslation();
 
   return (
@@ -108,7 +109,7 @@ export function Field({
           onSubmitEditing={onSubmitEditing}
           selectionColor={palette.brand}
           accessibilityLabel={label ?? placeholder}
-          style={[styles.input, multiline && styles.inputMultiline, { textAlign: isRTL ? 'right' : 'left', writingDirection: isRTL ? 'rtl' : 'ltr' }]}
+          style={[styles.input, multiline && styles.inputMultiline, { textAlign: isRTL && !inputIsLTR ? 'right' : 'left', writingDirection: isRTL && !inputIsLTR ? 'rtl' : 'ltr' }]}
         />
         {secure ? (
           <Pressable

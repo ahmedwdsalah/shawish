@@ -17,7 +17,7 @@ export default function WelcomeScreen() {
     <View style={styles.screen}>
       <Image source={require('../../assets/brand/admissions-courtyard.png')} contentFit="cover" style={StyleSheet.absoluteFill} />
       <View style={[styles.content, { paddingTop: insets.top + spacing.xl, paddingBottom: Math.max(insets.bottom, spacing.xl) }]}>
-        <AppText variant="heading" style={styles.wordmark}>SHAWISH</AppText>
+        <AppText variant="heading" style={styles.wordmark}>{t('common.appName')}</AppText>
         <View style={styles.bottom}>
           <AppText variant="display">{t('auth.entryTitle')}</AppText>
           <View style={styles.actions}>

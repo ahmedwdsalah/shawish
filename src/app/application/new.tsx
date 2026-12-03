@@ -235,19 +235,19 @@ export default function NewApplicationScreen() {
                 <Divider />
                 <View style={styles.reviewLine}>
                   <AppText variant="caption" tone="muted">{t('applications.program')}</AppText>
-                  <AppText variant="bodyMedium" numberOfLines={2} style={styles.reviewValue}>{locale === 'ar' ? program.nameAr : program.name}</AppText>
+                  <AppText variant="bodyMedium" align="end" numberOfLines={2} style={styles.reviewValue}>{locale === 'ar' ? program.nameAr : program.name}</AppText>
                 </View>
                 <View style={styles.reviewLine}>
                   <AppText variant="caption" tone="muted">{t('applications.intake')}</AppText>
-                  <AppText variant="bodyMedium" style={styles.reviewValue}>{intake}</AppText>
+                  <AppText variant="bodyMedium" align="end" style={styles.reviewValue}>{intake}</AppText>
                 </View>
                 <View style={styles.reviewLine}>
                   <AppText variant="caption" tone="muted">{t('applications.tuition')}</AppText>
-                  <AppText variant="bodyMedium" tone="brand" style={styles.reviewValue}>{formatMoney(program.tuitionFromUsd, locale)} / year</AppText>
+                  <AppText variant="bodyMedium" align="end" tone="brand" style={styles.reviewValue}>{formatMoney(program.tuitionFromUsd, locale)} / year</AppText>
                 </View>
                 <View style={styles.reviewLine}>
                   <AppText variant="caption" tone="muted">{t('roles.student')}</AppText>
-                  <AppText variant="bodyMedium" numberOfLines={1} style={styles.reviewValue}>{student.firstName} {student.lastName}</AppText>
+                  <AppText variant="bodyMedium" align="end" numberOfLines={1} style={styles.reviewValue}>{student.firstName} {student.lastName}</AppText>
                 </View>
               </View>
               <AppText variant="caption" tone="muted">{t('applications.submitHint')}</AppText>
@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
   reviewSummary: { gap: spacing.lg },
   reviewUniversity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   reviewLine: { minHeight: 38, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.lg },
-  reviewValue: { flex: 1, textAlign: 'right' },
+  reviewValue: { flex: 1 },
   footer: { paddingTop: spacing.md },
   footerRow: { flexDirection: 'row', gap: spacing.md },
   footerButton: { flex: 1 },

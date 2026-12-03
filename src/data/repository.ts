@@ -350,7 +350,7 @@ export const repository = {
         id: `${application.id}_submitted`,
         at: application.submittedAt,
         kind: 'status',
-        title: 'Submitted to Shawish',
+        title: 'Submitted to agency',
         actor: `${student.firstName} ${student.lastName}`,
       });
     }

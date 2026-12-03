@@ -121,7 +121,7 @@ export function ApplicationCard({ item, showStudent = false, onPress }: { item: 
 }
 
 export function DocumentRow({ document, onPress }: { document: DocumentRecord; onPress: () => void }) {
-  const { locale, isRTL } = useLocale();
+  const { locale } = useLocale();
   const { t } = useTranslation();
   const tone =
     document.status === 'approved'
@@ -160,7 +160,7 @@ export function DocumentRow({ document, onPress }: { document: DocumentRecord; o
       </View>
       <View style={styles.docTrailing}>
         <DocumentBadge status={document.status} size="sm" />
-        <Reicon name={isRTL ? 'chevron-back' : 'chevron-forward'} size={15} color={palette.textFaint} />
+        <Reicon name="chevron-forward" size={15} color={palette.textFaint} />
       </View>
       </View>
       {document.status === 'rejected' && document.reviewNote ? (

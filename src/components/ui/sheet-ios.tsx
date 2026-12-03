@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { AppText } from '@/components/ui/text';
+import { useLocale } from '@/i18n/use-locale';
 import { palette, spacing } from '@/theme/tokens';
 
 export interface SheetIOSProps {
@@ -55,6 +56,7 @@ export function AppSheetIOS({ visible, onClose, title, subtitle, children, testI
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
+  const { direction } = useLocale();
   const [mounted, setMounted] = useState(visible);
   const [headerHeight, setHeaderHeight] = useState(0);
   const [bodyHeight, setBodyHeight] = useState(0);
@@ -73,7 +75,7 @@ export function AppSheetIOS({ visible, onClose, title, subtitle, children, testI
 
   return (
     <NativeSheet
-      style={[styles.host, { width: viewport.width, height: viewport.height }]}
+      style={[styles.host, { width: viewport.width, height: viewport.height, direction }]}
       layoutRoot
       isPresented={visible}
       ready={ready}
@@ -102,7 +104,7 @@ export function AppSheetIOS({ visible, onClose, title, subtitle, children, testI
       <View
         collapsable={false}
         accessibilityViewIsModal
-        style={[styles.panel, { backgroundColor: surface, width: viewport.width, height: viewport.height }]}
+        style={[styles.panel, { backgroundColor: surface, width: viewport.width, height: viewport.height, direction }]}
       >
         {hasHeader ? (
           <View onLayout={({ nativeEvent }) => setHeaderHeight(nativeEvent.layout.height)} style={styles.header}>

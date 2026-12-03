@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { AppSheetIOS } from '@/components/ui/sheet-ios';
 import { IconButton } from '@/components/ui/button';
 import { AppText } from '@/components/ui/text';
+import { useLocale } from '@/i18n/use-locale';
 import { palette, radius, spacing } from '@/theme/tokens';
 
 export interface AppSheetProps {
@@ -21,6 +22,7 @@ export interface AppSheetProps {
 export function AppSheet({ visible, onClose, title, subtitle, children, testID, dismissible = true }: AppSheetProps) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
+  const { direction } = useLocale();
   const isIOS = Platform.OS === 'ios';
 
   if (isIOS) {
@@ -40,7 +42,7 @@ export function AppSheet({ visible, onClose, title, subtitle, children, testID, 
       statusBarTranslucent
       onRequestClose={dismissible ? onClose : undefined}
     >
-      <View style={[styles.root, isIOS ? styles.rootIOS : styles.rootAndroid]}>
+      <View style={[styles.root, isIOS ? styles.rootIOS : styles.rootAndroid, { direction }]}>
         {!isIOS ? (
           <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={dismissible ? onClose : undefined} />
         ) : null}

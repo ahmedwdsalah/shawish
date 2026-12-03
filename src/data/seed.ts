@@ -42,9 +42,9 @@ const universitySeed: University[] = [
     tuitionFromUsd: 3500,
     programCount: 219,
     summary:
-      'Istanbul private university listed in the Shawish catalog with 219 published programs across engineering, health and social sciences.',
+      'Istanbul private university listed in the agency catalog with 219 published programs across engineering, health and social sciences.',
     summaryAr:
-      'جامعة خاصة في إسطنبول مدرجة في دليل شاويش بـ 219 تخصصًا منشورًا في الهندسة والعلوم الصحية والاجتماعية.',
+      'جامعة خاصة في إسطنبول مدرجة في دليل الوكالة بـ 219 تخصصًا منشورًا في الهندسة والعلوم الصحية والاجتماعية.',
     studyLanguages: ['english', 'turkish'],
     intakes: [INTAKE_SPRING, INTAKE_FALL],
     accreditations: [],
@@ -63,8 +63,8 @@ const universitySeed: University[] = [
     website: 'https://www.altinbas.edu.tr',
     tuitionFromUsd: 3500,
     programCount: 87,
-    summary: 'Istanbul private university with 87 programs in the Shawish catalog, taught in English and Turkish.',
-    summaryAr: 'جامعة خاصة في إسطنبول تقدم 87 برنامجًا في دليل شاويش باللغتين الإنجليزية والتركية.',
+    summary: 'Istanbul private university with 87 programs in the agency catalog, taught in English and Turkish.',
+    summaryAr: 'جامعة خاصة في إسطنبول تقدم 87 برنامجًا في دليل الوكالة باللغتين الإنجليزية والتركية.',
     studyLanguages: ['english', 'turkish'],
     intakes: [INTAKE_SPRING, INTAKE_FALL],
     accreditations: [],
@@ -84,8 +84,8 @@ const universitySeed: University[] = [
     tuitionFromUsd: 3200,
     programCount: 194,
     summary:
-      'Istanbul private university with a broad health and social sciences catalog, 194 programs listed by Shawish.',
-    summaryAr: 'جامعة خاصة في إسطنبول بسجل واسع في العلوم الصحية والاجتماعية، 194 برنامجًا في دليل شاويش.',
+      'Istanbul private university with a broad health and social sciences catalog, 194 programs listed in the catalog.',
+    summaryAr: 'جامعة خاصة في إسطنبول بسجل واسع في العلوم الصحية والاجتماعية، 194 برنامجًا في دليل الوكالة.',
     studyLanguages: ['english', 'turkish'],
     intakes: [INTAKE_SPRING, INTAKE_FALL],
     accreditations: [],
@@ -124,8 +124,8 @@ const universitySeed: University[] = [
     website: 'https://www.istinye.edu.tr',
     tuitionFromUsd: 4622,
     programCount: 171,
-    summary: 'Istanbul private university with 171 programs listed by Shawish, strong in health sciences.',
-    summaryAr: 'جامعة خاصة في إسطنبول بـ 171 برنامجًا في دليل شاويش، قوية في العلوم الصحية.',
+    summary: 'Istanbul private university with 171 programs listed in the catalog, strong in health sciences.',
+    summaryAr: 'جامعة خاصة في إسطنبول بـ 171 برنامجًا في دليل الوكالة، قوية في العلوم الصحية.',
     studyLanguages: ['english', 'turkish'],
     intakes: [INTAKE_SPRING, INTAKE_FALL],
     accreditations: [],
@@ -164,7 +164,7 @@ const universitySeed: University[] = [
     website: 'https://www.isikun.edu.tr',
     tuitionFromUsd: 3600,
     programCount: 69,
-    summary: 'Istanbul private university with 69 programs listed by Shawish, English-taught engineering and arts.',
+    summary: 'Istanbul private university with 69 programs listed in the catalog, English-taught engineering and arts.',
     summaryAr: 'جامعة خاصة في إسطنبول بـ 69 برنامجًا، هندسة وفنون تُدرّس بالإنجليزية.',
     studyLanguages: ['english', 'turkish'],
     intakes: [INTAKE_SPRING, INTAKE_FALL],
@@ -184,7 +184,7 @@ const universitySeed: University[] = [
     website: 'https://www.bilgi.edu.tr',
     tuitionFromUsd: 6204,
     programCount: 150,
-    summary: 'Istanbul private university with 150 programs listed by Shawish, known for social sciences and law.',
+    summary: 'Istanbul private university with 150 programs listed in the catalog, known for social sciences and law.',
     summaryAr: 'جامعة خاصة في إسطنبول بـ 150 برنامجًا، معروفة بالعلوم الاجتماعية والقانون.',
     studyLanguages: ['english', 'turkish'],
     intakes: [INTAKE_SPRING, INTAKE_FALL],
@@ -204,7 +204,7 @@ const universitySeed: University[] = [
     website: 'https://www.ozyegin.edu.tr',
     tuitionFromUsd: 8400,
     programCount: 65,
-    summary: 'Istanbul private university with 65 programs listed by Shawish, English-taught undergraduate focus.',
+    summary: 'Istanbul private university with 65 programs listed in the catalog, English-taught undergraduate focus.',
     summaryAr: 'جامعة خاصة في إسطنبول بـ 65 برنامجًا، تركيز على المرحلة الجامعية بالإنجليزية.',
     studyLanguages: ['english'],
     intakes: [INTAKE_SPRING, INTAKE_FALL],
@@ -290,7 +290,7 @@ const requirements: Requirement[] = [
 
 const statuses: WorkflowStatus[] = [
   { key: 'draft', label: 'Draft', labelAr: 'مسودة', tone: 'neutral', order: 1, active: true, isTerminal: false, description: 'Application started, not submitted yet.' },
-  { key: 'submitted', label: 'Submitted', labelAr: 'تم الإرسال', tone: 'info', order: 2, active: true, isTerminal: false, description: 'Sent to Shawish for review.' },
+  { key: 'submitted', label: 'Submitted', labelAr: 'تم الإرسال', tone: 'info', order: 2, active: true, isTerminal: false, description: 'Sent to the agency for review.' },
   { key: 'under_review', label: 'Under review', labelAr: 'قيد المراجعة', tone: 'accent', order: 3, active: true, isTerminal: false, description: 'Advisor is reviewing the file.' },
   { key: 'awaiting_documents', label: 'Awaiting documents', labelAr: 'بانتظار المستندات', tone: 'brand', order: 4, active: true, isTerminal: false, description: 'Student action required before review continues.' },
   { key: 'decision_pending', label: 'Decision pending', labelAr: 'بانتظار القرار', tone: 'teal', order: 5, active: true, isTerminal: false, description: 'Submitted to the university, waiting for the decision.' },
@@ -318,22 +318,22 @@ const roles: RoleConfig[] = [
 ];
 
 const agency: AgencySettings = {
-  legalName: 'Shawish Group',
-  displayName: 'Shawish',
+  legalName: 'Your Agency',
+  displayName: 'Your Agency',
   tagline: 'Study in Türkiye and Northern Cyprus',
-  email: 'info@shawish.ltd',
-  phone: '+90 542 872 07 64',
-  whatsapp: '+90 542 872 07 64',
-  website: 'https://shawish.ltd',
+  email: 'info@example.com',
+  phone: '+1 202 555 0100',
+  whatsapp: '+1 202 555 0100',
+  website: 'https://example.com',
   foundedYear: 2016,
   workingHours: 'Mon–Sat, 09:00–18:00 (GMT+2)',
   currency: 'USD',
   defaultIntake: INTAKE_FALL,
   languages: ['en', 'ar'],
   offices: [
-    { id: 'off_nicosia', name: 'Head office', nameAr: 'المقر الرئيسي', city: 'Nicosia', country: 'Northern Cyprus', phone: '+90 542 872 07 64', address: 'Nicosia, Northern Cyprus' },
-    { id: 'off_istanbul', name: 'Türkiye branch', nameAr: 'فرع تركيا', city: 'Istanbul', country: 'Türkiye', phone: '+90 542 872 07 64', address: 'Istanbul, Türkiye' },
-    { id: 'off_riyadh', name: 'Saudi Arabia branch', nameAr: 'فرع السعودية', city: 'Riyadh', country: 'Saudi Arabia', phone: '+90 542 872 07 64', address: 'Riyadh, Saudi Arabia' },
+    { id: 'off_nicosia', name: 'Head office', nameAr: 'المقر الرئيسي', city: 'Nicosia', country: 'Northern Cyprus', phone: '+1 202 555 0100', address: 'Nicosia, Northern Cyprus' },
+    { id: 'off_istanbul', name: 'Türkiye branch', nameAr: 'فرع تركيا', city: 'Istanbul', country: 'Türkiye', phone: '+1 202 555 0100', address: 'Istanbul, Türkiye' },
+    { id: 'off_riyadh', name: 'Saudi Arabia branch', nameAr: 'فرع السعودية', city: 'Riyadh', country: 'Saudi Arabia', phone: '+1 202 555 0100', address: 'Riyadh, Saudi Arabia' },
   ],
 };
 
@@ -378,11 +378,11 @@ const studentSeeds: StudentSeed[] = [
 ];
 
 const users: User[] = [
-  { id: 'usr_admin_01', role: 'admin', firstName: 'Rania', lastName: 'Aziz', email: 'admin@shawish.ltd', phone: '+90 542 872 07 65', locale: 'en', avatarSeed: 'RA', title: 'Agency Administrator', createdAt: iso(-1200) },
-  { id: 'usr_stf_01', role: 'staff', firstName: 'Layla', lastName: 'Haddad', email: 'layla@shawish.ltd', phone: '+90 542 872 07 66', locale: 'en', avatarSeed: 'LH', title: 'Senior Admissions Counselor', createdAt: iso(-900) },
-  { id: 'usr_stf_02', role: 'staff', firstName: 'Omar', lastName: 'Barakat', email: 'omar@shawish.ltd', phone: '+90 542 872 07 67', locale: 'ar', avatarSeed: 'OB', title: 'Admissions Counselor', createdAt: iso(-760) },
-  { id: 'usr_stf_03', role: 'staff', firstName: 'Sana', lastName: 'Qureshi', email: 'sana@shawish.ltd', phone: '+90 542 872 07 68', locale: 'en', avatarSeed: 'SQ', title: 'Documents Officer', createdAt: iso(-640) },
-  { id: 'usr_stf_04', role: 'staff', firstName: 'Yusuf', lastName: 'Kaya', email: 'yusuf@shawish.ltd', phone: '+90 542 872 07 69', locale: 'en', avatarSeed: 'YK', title: 'Admissions Counselor', createdAt: iso(-520) },
+  { id: 'usr_admin_01', role: 'admin', firstName: 'Rania', lastName: 'Aziz', email: 'admin@example.com', phone: '+1 202 555 0101', locale: 'en', avatarSeed: 'RA', title: 'Agency Administrator', createdAt: iso(-1200) },
+  { id: 'usr_stf_01', role: 'staff', firstName: 'Layla', lastName: 'Haddad', email: 'layla@example.com', phone: '+1 202 555 0102', locale: 'en', avatarSeed: 'LH', title: 'Senior Admissions Counselor', createdAt: iso(-900) },
+  { id: 'usr_stf_02', role: 'staff', firstName: 'Omar', lastName: 'Barakat', email: 'omar@example.com', phone: '+1 202 555 0103', locale: 'ar', avatarSeed: 'OB', title: 'Admissions Counselor', createdAt: iso(-760) },
+  { id: 'usr_stf_03', role: 'staff', firstName: 'Sana', lastName: 'Qureshi', email: 'sana@example.com', phone: '+1 202 555 0104', locale: 'en', avatarSeed: 'SQ', title: 'Documents Officer', createdAt: iso(-640) },
+  { id: 'usr_stf_04', role: 'staff', firstName: 'Yusuf', lastName: 'Kaya', email: 'yusuf@example.com', phone: '+1 202 555 0105', locale: 'en', avatarSeed: 'YK', title: 'Admissions Counselor', createdAt: iso(-520) },
   ...studentSeeds.map((s, i) => ({
     id: `usr_${s.id}`,
     role: 'student' as const,
@@ -397,11 +397,11 @@ const users: User[] = [
 ];
 
 const staff: StaffMember[] = [
-  { id: 'stf_01', userId: 'usr_stf_01', firstName: 'Layla', lastName: 'Haddad', email: 'layla@shawish.ltd', phone: '+90 542 872 07 66', title: 'Senior Admissions Counselor', role: 'staff', specialties: ['Türkiye admissions', 'Engineering', 'Architecture'], languages: ['Arabic', 'English'], office: 'Istanbul', capacity: 40, joinedAt: iso(-900), active: true },
-  { id: 'stf_02', userId: 'usr_stf_02', firstName: 'Omar', lastName: 'Barakat', email: 'omar@shawish.ltd', phone: '+90 542 872 07 67', title: 'Admissions Counselor', role: 'staff', specialties: ['Master’s admissions', 'Social sciences'], languages: ['Arabic', 'English'], office: 'Nicosia', capacity: 35, joinedAt: iso(-760), active: true },
-  { id: 'stf_03', userId: 'usr_stf_03', firstName: 'Sana', lastName: 'Qureshi', email: 'sana@shawish.ltd', phone: '+90 542 872 07 68', title: 'Documents Officer', role: 'staff', specialties: ['Document verification', 'Residency files'], languages: ['English', 'Urdu'], office: 'Istanbul', capacity: 50, joinedAt: iso(-640), active: true },
-  { id: 'stf_04', userId: 'usr_stf_04', firstName: 'Yusuf', lastName: 'Kaya', email: 'yusuf@shawish.ltd', phone: '+90 542 872 07 69', title: 'Admissions Counselor', role: 'staff', specialties: ['Health sciences', 'Turkish preparatory'], languages: ['Turkish', 'English'], office: 'Istanbul', capacity: 30, joinedAt: iso(-520), active: true },
-  { id: 'stf_05', userId: 'usr_admin_01', firstName: 'Rania', lastName: 'Aziz', email: 'admin@shawish.ltd', phone: '+90 542 872 07 65', title: 'Agency Administrator', role: 'admin', specialties: ['Operations', 'Compliance'], languages: ['Arabic', 'English'], office: 'Nicosia', capacity: 20, joinedAt: iso(-1200), active: true },
+  { id: 'stf_01', userId: 'usr_stf_01', firstName: 'Layla', lastName: 'Haddad', email: 'layla@example.com', phone: '+1 202 555 0102', title: 'Senior Admissions Counselor', role: 'staff', specialties: ['Türkiye admissions', 'Engineering', 'Architecture'], languages: ['Arabic', 'English'], office: 'Istanbul', capacity: 40, joinedAt: iso(-900), active: true },
+  { id: 'stf_02', userId: 'usr_stf_02', firstName: 'Omar', lastName: 'Barakat', email: 'omar@example.com', phone: '+1 202 555 0103', title: 'Admissions Counselor', role: 'staff', specialties: ['Master’s admissions', 'Social sciences'], languages: ['Arabic', 'English'], office: 'Nicosia', capacity: 35, joinedAt: iso(-760), active: true },
+  { id: 'stf_03', userId: 'usr_stf_03', firstName: 'Sana', lastName: 'Qureshi', email: 'sana@example.com', phone: '+1 202 555 0104', title: 'Documents Officer', role: 'staff', specialties: ['Document verification', 'Residency files'], languages: ['English', 'Urdu'], office: 'Istanbul', capacity: 50, joinedAt: iso(-640), active: true },
+  { id: 'stf_04', userId: 'usr_stf_04', firstName: 'Yusuf', lastName: 'Kaya', email: 'yusuf@example.com', phone: '+1 202 555 0105', title: 'Admissions Counselor', role: 'staff', specialties: ['Health sciences', 'Turkish preparatory'], languages: ['Turkish', 'English'], office: 'Istanbul', capacity: 30, joinedAt: iso(-520), active: true },
+  { id: 'stf_05', userId: 'usr_admin_01', firstName: 'Rania', lastName: 'Aziz', email: 'admin@example.com', phone: '+1 202 555 0101', title: 'Agency Administrator', role: 'admin', specialties: ['Operations', 'Compliance'], languages: ['Arabic', 'English'], office: 'Nicosia', capacity: 20, joinedAt: iso(-1200), active: true },
 ];
 
 const students: Student[] = studentSeeds.map((s) => ({

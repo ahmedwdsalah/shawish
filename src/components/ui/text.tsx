@@ -1,4 +1,4 @@
-import { Text, type TextProps, type TextStyle } from 'react-native';
+import { Platform, Text, type TextProps, type TextStyle } from 'react-native';
 
 import { useIsRTL } from '@/i18n/use-locale';
 import { fontFamily, palette, typeScale, type TypeToken } from '@/theme/tokens';
@@ -28,7 +28,7 @@ export function AppText({ variant = 'body', tone = 'default', align = 'start', w
   const isRTL = useIsRTL();
   const token = typeScale[variant];
   const textAlign: TextStyle['textAlign'] =
-    align === 'center' ? 'center' : align === 'end' ? (isRTL ? 'left' : 'right') : isRTL ? 'right' : 'left';
+    align === 'center' ? 'center' : align === 'end' ? (isRTL && Platform.OS !== 'ios' ? 'left' : 'right') : isRTL && Platform.OS !== 'ios' ? 'right' : 'left';
 
   return (
     <Text

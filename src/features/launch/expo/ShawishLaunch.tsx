@@ -1,79 +1,95 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Image, StyleSheet, Text, View } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
-import motion from './motion.json';
+import { useTranslation } from 'react-i18next';
+import Animated, { cancelAnimation, Easing, Extrapolation, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
-// Keep these assets adjacent to ../expo in the delivered folder.
-const images: Record<string, ImageSourcePropType> = {
-  'cap-top.png': require('../assets/cap-top.png'),
-  'cap-base.png': require('../assets/cap-base.png'),
-  'tassel.png': require('../assets/tassel.png'),
-  'letter-0.png': require('../assets/letter-0.png'),
-  'letter-1.png': require('../assets/letter-1.png'),
-  'letter-2.png': require('../assets/letter-2.png'),
-  'letter-3.png': require('../assets/letter-3.png'),
-  'letter-4.png': require('../assets/letter-4.png'),
-  'letter-5.png': require('../assets/letter-5.png'),
-  'letter-6.png': require('../assets/letter-6.png'),
-  'tagline.png': require('../assets/tagline.png'),
-};
-
-/** Mount once above the existing router, as the last child of a flex:1 root.
- * ready means the real destination has resolved AND is mounted/laid out.
- * Call preventAutoHideAsync at root module scope, NOT here in an effect.
- */
 export default function ShawishLaunch({ ready }: { ready: boolean }) {
-  const progress = useRef(new Animated.Value(0)).current;
+  const progress = useSharedValue(0);
   const [laidOut, setLaidOut] = useState(false);
   const [finished, setFinished] = useState(false);
   const started = useRef(false);
+  const watchdog = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { t } = useTranslation();
+  const finish = useCallback(() => {
+    if (watchdog.current) clearTimeout(watchdog.current);
+    setFinished(true);
+  }, []);
+
+  const backdrop = useAnimatedStyle(() => ({
+    opacity: interpolate(progress.get(), [0, 0.78, 1], [1, 1, 0], Extrapolation.CLAMP),
+  }));
+  const logo = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: interpolate(progress.get(), [0, 0.45], [0, -38], Extrapolation.CLAMP) },
+      { scale: interpolate(progress.get(), [0, 0.45], [1, 0.94], Extrapolation.CLAMP) },
+    ],
+  }));
+  const wordmark = useAnimatedStyle(() => ({
+    opacity: interpolate(progress.get(), [0.12, 0.42], [0, 1], Extrapolation.CLAMP),
+    transform: [{ translateY: interpolate(progress.get(), [0.12, 0.42], [12, 0], Extrapolation.CLAMP) }],
+  }));
+  const accent = useAnimatedStyle(() => ({
+    opacity: interpolate(progress.get(), [0.3, 0.52], [0, 1], Extrapolation.CLAMP),
+    transform: [{ scaleX: interpolate(progress.get(), [0.3, 0.55], [0.2, 1], Extrapolation.CLAMP) }],
+  }));
+
   useEffect(() => {
     if (!ready || !laidOut || started.current) return;
     started.current = true;
     let cancelled = false;
-    let animation: Animated.CompositeAnimation | undefined;
-    // Fail open if an OS/native call never resolves. Keep this above the real UI
-    // only until ready; it must never strand users on the launch artwork.
-    const watchdog = setTimeout(() => {
-      if (!cancelled) {
-        animation?.stop();
-        void SplashScreen.hideAsync().catch(() => undefined);
-        setFinished(true);
-      }
+    watchdog.current = setTimeout(() => {
+      cancelAnimation(progress);
+      void SplashScreen.hideAsync().catch(() => undefined);
+      finish();
     }, 3500);
+
     async function run() {
       let reduceMotion = false;
       try { reduceMotion = await AccessibilityInfo.isReduceMotionEnabled(); } catch { /* use normal motion */ }
       if (cancelled) return;
-      try { await SplashScreen.hideAsync(); } catch { /* already hidden, continue */ }
+      try { await SplashScreen.hideAsync(); } catch { /* already hidden */ }
       if (cancelled) return;
-      if (reduceMotion) { clearTimeout(watchdog); setFinished(true); return; }
-      animation = Animated.timing(progress, {
-        toValue: 1, duration: motion.durationMs, easing: Easing.linear, useNativeDriver: true,
-      });
-      animation.start(() => {
-        if (!cancelled) { clearTimeout(watchdog); setFinished(true); }
-      });
+      if (reduceMotion) {
+        finish();
+        return;
+      }
+      progress.set(withTiming(1, { duration: 1800, easing: Easing.linear }, (completed) => {
+        if (completed) scheduleOnRN(finish);
+      }));
     }
     void run();
-    return () => { cancelled = true; clearTimeout(watchdog); animation?.stop(); started.current = false; };
-  }, [ready, laidOut, progress]);
+    return () => {
+      cancelled = true;
+      if (watchdog.current) clearTimeout(watchdog.current);
+      cancelAnimation(progress);
+      started.current = false;
+    };
+  }, [ready, laidOut, progress, finish]);
 
   if (finished) return null;
   return (
-    <View style={styles.overlay} onLayout={() => setLaidOut(true)} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: motion.background, opacity: progress.interpolate({ inputRange: motion.inputRange, outputRange: motion.backgroundOpacity }) }]} />
-      {motion.tracks.map((track) => {
-        const interp = (index: number) => progress.interpolate({ inputRange: motion.inputRange, outputRange: track.frames.map((f) => f[index]) });
-        const rotation = progress.interpolate({ inputRange: motion.inputRange, outputRange: track.frames.map((f) => `${f[3]}deg`) });
-        return <Animated.View key={track.file} style={{ position: 'absolute', left: '50%', top: '50%', marginLeft: -track.width / 2, marginTop: -track.height / 2, width: track.width, height: track.height, opacity: interp(4), transform: [{ translateX: interp(0) }, { translateY: interp(1) }, { rotate: rotation }, { scale: interp(2) }] }}>
-          <Image source={images[track.file]} style={styles.art} resizeMode="contain" fadeDuration={0} />
-        </Animated.View>;
-      })}
+    <View style={styles.overlay} onLayout={() => setLaidOut(true)} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none">
+      <Animated.View style={[styles.canvas, backdrop]}>
+        <Animated.View style={[styles.logo, logo]}>
+          <Image source={require('../assets/native-splash.png')} style={styles.art} resizeMode="contain" fadeDuration={0} />
+        </Animated.View>
+        <Animated.View style={[styles.wordmark, wordmark]}>
+          <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit>{t('common.appName')}</Text>
+          <Animated.View style={[styles.accent, accent]} />
+        </Animated.View>
+      </Animated.View>
     </View>
   );
 }
+
 const styles = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFill, zIndex: 10000, elevation: 10000, overflow: 'hidden' },
-  art: { width: '100%', height: '100%' },
+  canvas: { ...StyleSheet.absoluteFill, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  logo: { position: 'absolute' },
+  art: { width: 144, height: 144 },
+  wordmark: { position: 'absolute', top: '50%', marginTop: 60, width: '85%', alignItems: 'center', gap: 14 },
+  title: { color: '#182126', fontSize: 24, fontWeight: '700', letterSpacing: -0.5, textAlign: 'center' },
+  accent: { width: 32, height: 3, borderRadius: 2, backgroundColor: '#008d55' },
 });

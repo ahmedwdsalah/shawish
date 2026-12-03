@@ -4,12 +4,14 @@ import { View } from 'react-native';
 
 import { TabBar, type TabItem } from '@/components/navigation/tab-bar';
 import { useSession } from '@/data/store';
+import { useLocale } from '@/i18n/use-locale';
 import { palette } from '@/theme/tokens';
 
 export default function StaffLayout() {
   const session = useSession((state) => state.session);
   const { t } = useTranslation();
   const router = useRouter();
+  const { direction } = useLocale();
   const segment = usePathname().split('/')[2] ?? 'index';
 
   if (!session) return <Redirect href="/welcome" />;
@@ -25,7 +27,7 @@ export default function StaffLayout() {
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.ink }}>
-      <Tabs tabBar={() => null} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: palette.ink } }}>
+      <Tabs tabBar={() => null} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: palette.ink, direction } }}>
         {tabs.map((tab) => (
           <Tabs.Screen key={tab.name} name={tab.name} options={{ title: tab.label }} />
         ))}

@@ -20,12 +20,12 @@ export function MonthGrid({
   selected: Date;
   onSelect: (date: Date) => void;
 }) {
-  const { locale, isRTL } = useLocale();
+  const { locale } = useLocale();
   const { t } = useTranslation();
   const grid = monthGrid(cursor, locale);
   const selectedKey = selected.toDateString();
-  const backIcon = isRTL ? 'chevron-forward' : 'chevron-back';
-  const forwardIcon = isRTL ? 'chevron-back' : 'chevron-forward';
+  const backIcon = 'chevron-back';
+  const forwardIcon = 'chevron-forward';
 
   const weekdays = (() => {
     const base = new Date();

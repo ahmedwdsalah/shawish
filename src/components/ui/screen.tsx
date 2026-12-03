@@ -7,10 +7,12 @@ import { useTranslation } from 'react-i18next';
 import { IconButton } from '@/components/ui/button';
 import { AppText } from '@/components/ui/text';
 import { useNotifications } from '@/data/queries';
+import { useLocale } from '@/i18n/use-locale';
 import { layout, palette, spacing } from '@/theme/tokens';
 
 export function Screen({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[styles.screen, style]}>{children}</View>;
+  const { direction } = useLocale();
+  return <View style={[styles.screen, { direction }, style]}>{children}</View>;
 }
 
 export interface TabHeaderProps {
@@ -87,6 +89,7 @@ export function ScrollScreen({
   bottomOffset?: number;
 }) {
   const insets = useSafeAreaInsets();
+  const { direction } = useLocale();
   const paddingBottom = bottomInset ? insets.bottom + layout.tabBarClearance : spacing['4xl'];
 
   return (
@@ -96,7 +99,7 @@ export function ScrollScreen({
       showsVerticalScrollIndicator={false}
       refreshControl={refreshControl}
       bottomOffset={bottomOffset}
-      contentContainerStyle={[styles.scrollContent, { paddingBottom }, contentStyle]}
+      contentContainerStyle={[styles.scrollContent, { paddingBottom, direction }, contentStyle]}
     >
       {children}
     </KeyboardAwareScrollView>

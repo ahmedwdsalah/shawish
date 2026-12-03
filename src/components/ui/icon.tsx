@@ -9,6 +9,7 @@ import {
   Map, Menu, Minus, Refresh, Search, Settings, ShieldCheck, Sliders, User, Users, X,
 } from 'reicon-react-native';
 import type { IconProps } from 'reicon-react-native/createIcon';
+import { useIsRTL } from '@/i18n/use-locale';
 
 const icons = {
   add: Add, 'alarm-outline': Alarm, 'albums-outline': Gallery,
@@ -42,7 +43,10 @@ const icons = {
 } as const;
 
 function Icon({ name, ...props }: IconProps & { name: keyof typeof icons }) {
-  const Component = icons[name];
+  const isRTL = useIsRTL();
+  const mirrored = { 'arrow-back': 'arrow-forward', 'arrow-forward': 'arrow-back', 'chevron-back': 'chevron-forward', 'chevron-forward': 'chevron-back' } as const;
+  const resolvedName = isRTL && name in mirrored ? mirrored[name as keyof typeof mirrored] : name;
+  const Component = icons[resolvedName];
   return <Component {...props} weight={['bookmark', 'chatbubble-ellipses', 'checkbox', 'checkmark-circle', 'document-text', 'folder-open', 'funnel', 'grid', 'home', 'options', 'people', 'school', 'speedometer', 'stats-chart'].includes(name) ? 'Filled' : 'Outline'} />;
 }
 

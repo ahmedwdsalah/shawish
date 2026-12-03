@@ -150,7 +150,7 @@ export default function StudentProfileScreen() {
                   <AppText variant="caption" tone="muted">
                     {t('onboarding.highSchool')}
                   </AppText>
-                  <AppText variant="caption" numberOfLines={2} style={styles.infoValue}>
+                  <AppText variant="caption" align="end" numberOfLines={2} style={styles.infoValue}>
                     {student.academic.highSchool || t('common.unknown')}
                   </AppText>
                 </View>
@@ -175,7 +175,7 @@ export default function StudentProfileScreen() {
                   <AppText variant="caption" tone="muted">
                     {t('onboarding.diplomaType')}
                   </AppText>
-                  <AppText variant="caption" numberOfLines={2} style={styles.infoValue}>
+                  <AppText variant="caption" align="end" numberOfLines={2} style={styles.infoValue}>
                     {student.academic.diplomaType || t('common.unknown')}
                   </AppText>
                 </View>
@@ -209,7 +209,7 @@ export default function StudentProfileScreen() {
                   <AppText variant="caption" tone="muted">
                     {t('onboarding.destination')}
                   </AppText>
-                  <AppText variant="caption" numberOfLines={2} style={styles.infoValue}>
+                  <AppText variant="caption" align="end" numberOfLines={2} style={styles.infoValue}>
                     {student.destinations.map((destination) => t(`universities.destinations.${destination}`)).join(' · ')}
                   </AppText>
                 </View>
@@ -232,7 +232,7 @@ export default function StudentProfileScreen() {
                   <AppText variant="caption" tone="muted">
                     {t('onboarding.fields')}
                   </AppText>
-                  <AppText variant="caption" numberOfLines={3} style={styles.infoValue}>
+                  <AppText variant="caption" align="end" numberOfLines={3} style={styles.infoValue}>
                     {student.fields.join(', ') || '—'}
                   </AppText>
                 </View>
@@ -435,7 +435,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', gap: spacing.md, flexWrap: 'wrap' },
   infoCard: { gap: spacing.md },
   infoRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.lg },
-  infoValue: { flex: 1, textAlign: 'right' },
+  infoValue: { flex: 1 },
   advisorCard: { gap: spacing.lg },
   advisorRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   advisorBody: { flex: 1, gap: 1 },
