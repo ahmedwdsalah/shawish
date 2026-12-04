@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { useRouter } from 'expo-router';
 import { RefreshControl, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
@@ -11,6 +13,8 @@ import { useLocale } from '@/i18n/use-locale';
 import { layout, palette, spacing } from '@/theme/tokens';
 
 export function Screen({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { direction } = useLocale();
   return <View style={[styles.screen, { direction }, style]}>{children}</View>;
 }
@@ -23,6 +27,8 @@ export interface TabHeaderProps {
 }
 
 export function TabHeader({ title, subtitle, right, large = true }: TabHeaderProps) {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const router = useRouter();
   const { t } = useTranslation();
   const { data: notifications } = useNotifications();
@@ -67,6 +73,8 @@ export function TabScreen({
   headerRight?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
 }) {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
       <TabHeader title={title} subtitle={subtitle} right={headerRight} />
@@ -88,6 +96,8 @@ export function ScrollScreen({
   bottomInset?: boolean;
   bottomOffset?: number;
 }) {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const insets = useSafeAreaInsets();
   const { direction } = useLocale();
   const paddingBottom = bottomInset ? insets.bottom + layout.tabBarClearance : spacing['4xl'];
@@ -107,6 +117,8 @@ export function ScrollScreen({
 }
 
 export function StickyFooter({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const insets = useSafeAreaInsets();
   return (
     <KeyboardStickyView offset={{ closed: 0, opened: 0 }}>
@@ -115,7 +127,7 @@ export function StickyFooter({ children, style }: { children: React.ReactNode; s
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: palette.ink },
   safe: { flex: 1, backgroundColor: palette.ink },
   header: {
@@ -140,3 +152,5 @@ const styles = StyleSheet.create({
   },
   cardList: { gap: spacing.lg },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

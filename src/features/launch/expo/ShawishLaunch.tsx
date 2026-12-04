@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Image, StyleSheet, Text, View } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
 import Animated, { cancelAnimation, Easing, Extrapolation, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -71,6 +72,7 @@ export default function ShawishLaunch({ ready }: { ready: boolean }) {
   if (finished) return null;
   return (
     <View style={styles.overlay} onLayout={() => setLaidOut(true)} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none">
+      <StatusBar style="dark" />
       <Animated.View style={[styles.canvas, backdrop]}>
         <Animated.View style={[styles.logo, logo]}>
           <Image source={require('../assets/native-splash.png')} style={styles.art} resizeMode="contain" fadeDuration={0} />

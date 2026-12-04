@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Reicon } from '@/components/ui/icon';
 import { Stack } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
@@ -29,6 +31,8 @@ const allPermissions: PermissionKey[] = [
 ];
 
 export default function RolesConfigScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { t } = useTranslation();
   const can = usePermissions();
   const { data, isLoading } = useConfig();
@@ -99,10 +103,12 @@ export default function RolesConfigScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   pad: { padding: spacing.xl },
   roleCard: { gap: spacing.md },
   roleHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   roleIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: palette.brandWash, alignItems: 'center', justifyContent: 'center' },
   roleBody: { flex: 1, gap: 1 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

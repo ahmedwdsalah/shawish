@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -6,13 +8,15 @@ import { palette, radius, spacing } from '@/theme/tokens';
 
 export function BarList({
   items,
-  tone = palette.brand,
+  tone,
   max,
 }: {
   items: { key: string; label: string; value: number; tone?: string }[];
   tone?: string;
   max?: number;
 }) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const ceiling = Math.max(max ?? 0, ...items.map((item) => item.value), 1);
   return (
     <View style={styles.barList}>
@@ -32,7 +36,7 @@ export function BarList({
                 width: `${Math.max(2, Math.round((item.value / ceiling) * 100))}%`,
                 height: 6,
                 borderRadius: 3,
-                backgroundColor: item.tone ?? tone,
+                backgroundColor: item.tone ?? tone ?? palette.brand,
               }}
             />
           </View>
@@ -47,7 +51,7 @@ export function RingStat({
   label,
   caption,
   size = 96,
-  tone = palette.brand,
+  tone,
 }: {
   value: number;
   label: string;
@@ -55,6 +59,8 @@ export function RingStat({
   size?: number;
   tone?: string;
 }) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const stroke = 8;
   const radiusValue = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radiusValue;
@@ -69,7 +75,7 @@ export function RingStat({
           cx={size / 2}
           cy={size / 2}
           r={radiusValue}
-          stroke={tone}
+          stroke={tone ?? palette.brand}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={`${circumference} ${circumference}`}
@@ -94,6 +100,8 @@ export function RingStat({
 }
 
 export function SplitBar({ segments }: { segments: { key: string; label: string; value: number; tone: string }[] }) {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const total = Math.max(
     segments.reduce((acc, segment) => acc + segment.value, 0),
     1,
@@ -125,7 +133,7 @@ export function SplitBar({ segments }: { segments: { key: string; label: string;
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   barList: { gap: spacing.lg },
   barRow: { gap: 5 },
   barHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
@@ -139,3 +147,5 @@ const styles = StyleSheet.create({
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '48%' },
   legendDot: { width: 6, height: 6, borderRadius: 3 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

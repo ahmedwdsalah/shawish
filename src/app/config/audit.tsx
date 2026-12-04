@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { Reicon } from '@/components/ui/icon';
 import { Stack } from 'expo-router';
@@ -20,6 +22,8 @@ type EntityFilter = 'all' | 'application' | 'document' | 'student' | 'task' | 'c
 const entities: EntityFilter[] = ['all', 'application', 'document', 'student', 'task', 'config'];
 
 export default function AuditScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { t } = useTranslation();
   const { locale } = useLocale();
   const relative = useRelativeLabel();
@@ -97,10 +101,12 @@ export default function AuditScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   pad: { padding: spacing.xl },
   chips: { flexDirection: 'row', gap: spacing.md, flexWrap: 'wrap' },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.lg, paddingHorizontal: spacing.xl, paddingVertical: spacing.lg },
   icon: { width: 26, height: 26, borderRadius: 13, backgroundColor: palette.surfaceSunken, alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1, gap: 1 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

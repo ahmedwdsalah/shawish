@@ -1,24 +1,32 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Stack, useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { useState } from 'react';
 
 import { UniversityLogo } from '@/components/domain/cards';
 import { universityCampusImages, UniversityCampusPhoto } from '@/components/domain/university-campus';
 import { IconButton } from '@/components/ui/button';
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/feedback';
 import { AppText } from '@/components/ui/text';
+import { Chip } from '@/components/ui/surfaces';
 import { useSavedUniversities } from '@/data/queries';
 import { formatNumber } from '@/lib/format';
 import { useLocale } from '@/i18n/use-locale';
 import { palette, radius, spacing } from '@/theme/tokens';
 
 export default function CompareScreen() {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const router = useRouter();
   const { t } = useTranslation();
   const { locale } = useLocale();
   const { data, isLoading, isError, refetch } = useSavedUniversities();
-  const universities = (data ?? []).slice(0, 3);
+  const [selectedIds, setSelectedIds] = useState<string[] | null>(null);
+  const savedUniversities = data ?? [];
+  const universities = selectedIds === null ? savedUniversities.slice(0, 3) : savedUniversities.filter((university) => selectedIds.includes(university.id)).slice(0, 3);
   const back = () => router.canGoBack() ? router.back() : router.replace('/saved');
 
   if (isLoading) {
@@ -45,7 +53,7 @@ export default function CompareScreen() {
     );
   }
 
-  if (universities.length < 2) {
+  if (savedUniversities.length < 2) {
     return (
       <>
         <Stack.Screen options={{ headerShown: false }} />
@@ -84,6 +92,16 @@ export default function CompareScreen() {
           <AppText variant="heading" style={styles.heading}>{t('universities.compareTitle')}</AppText>
         </View>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.selection}>
+            {savedUniversities.map((university) => {
+              const selected = universities.some((entry) => entry.id === university.id);
+              return <Chip key={university.id} label={locale === 'ar' ? university.nameAr : university.shortName} selected={selected} onPress={() => {
+                const current = universities.map((entry) => entry.id);
+                setSelectedIds(selected ? current.filter((id) => id !== university.id) : [...current.slice(-2), university.id]);
+              }} />;
+            })}
+          </ScrollView>
+          {universities.length < 2 ? <AppText variant="body" tone="muted">{t('universities.compareNeed')}</AppText> : <>
           <View style={styles.columnHeader}>
             {universities.map((university) => (
               <Pressable key={university.id} accessibilityRole="button" accessibilityLabel={locale === 'ar' ? university.nameAr : university.name} onPress={() => router.push(`/university/${university.id}`)} style={styles.headerCell}>
@@ -114,18 +132,20 @@ export default function CompareScreen() {
               ))}
             </View>
           ))}
+          </>}
         </ScrollView>
       </SafeAreaView>
     </>
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: palette.ink },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingHorizontal: spacing.xl, paddingVertical: spacing.md },
   heading: { flex: 1 },
   pad: { padding: spacing.xl },
   content: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing['4xl'], gap: spacing['3xl'] },
+  selection: { gap: spacing.sm },
   columnHeader: { flexDirection: 'row', gap: spacing.sm },
   headerCell: { flex: 1, alignItems: 'center', gap: spacing.md },
   headerPhoto: { width: '100%', height: 72, borderRadius: radius.md, backgroundColor: palette.surfaceRaised },
@@ -134,3 +154,5 @@ const styles = StyleSheet.create({
   valuesRow: { flexDirection: 'row', gap: spacing.sm },
   valueCell: { flex: 1, minHeight: 34, justifyContent: 'center', paddingHorizontal: spacing.xxs },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

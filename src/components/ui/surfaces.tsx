@@ -1,3 +1,6 @@
+import { makeStatusTone } from '@/theme/tokens';
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Reicon } from '@/components/ui/icon';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -15,11 +18,15 @@ export function Card({
   padded?: boolean;
   tone?: 'default' | 'sunken' | 'raised';
 }) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const backgroundColor = tone === 'sunken' ? palette.surfaceSunken : tone === 'raised' ? palette.surfaceRaised : palette.surface;
   return <View style={[styles.card, { backgroundColor, padding: padded ? spacing.xl : 0 }, style]}>{children}</View>;
 }
 
 export function Divider({ inset = 0, style }: { inset?: number; style?: StyleProp<ViewStyle> }) {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   return <View style={[styles.divider, { marginStart: inset }, style]} />;
 }
 
@@ -36,6 +43,8 @@ export function SectionHeader({
   onAction?: () => void;
   style?: StyleProp<ViewStyle>;
 }) {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   return (
     <View style={[styles.sectionHeader, style]}>
       <View style={styles.sectionTitleWrap}>
@@ -82,6 +91,8 @@ export function ListRow({
   accessibilityLabel,
   destructive,
 }: ListRowProps) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const content = (
     <>
       {leading ? <View style={styles.rowLeading}>{leading}</View> : null}
@@ -123,6 +134,9 @@ export function ListRow({
 }
 
 export function StatusPill({ label, tone = 'neutral', size = 'md', dot = true }: { label: string; tone?: StatusTone; size?: 'sm' | 'md'; dot?: boolean }) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
+  const statusTone = makeStatusTone(palette);
   const resolved = statusTone[tone] ?? statusTone.neutral;
   return (
     <View
@@ -156,6 +170,8 @@ export function Chip({
   count?: number;
   icon?: keyof typeof Reicon.glyphMap;
 }) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   return (
     <Pressable
       accessibilityRole="button"
@@ -164,18 +180,18 @@ export function Chip({
       style={({ pressed }) => [
         styles.chip,
         {
-          backgroundColor: selected ? '#FFFFFF' : palette.surfaceRaised,
+          backgroundColor: selected ? palette.text : palette.surfaceRaised,
           borderColor: 'transparent',
           opacity: pressed ? 0.7 : 1,
         },
       ]}
     >
-      {icon ? <Reicon name={icon} size={13} color={selected ? '#000000' : palette.textMuted} /> : null}
-      <AppText variant="caption" weight="semibold" color={selected ? '#000000' : palette.textMuted}>
+      {icon ? <Reicon name={icon} size={13} color={selected ? palette.textInverse : palette.textMuted} /> : null}
+      <AppText variant="caption" weight="semibold" color={selected ? palette.textInverse : palette.textMuted}>
         {label}
       </AppText>
       {typeof count === 'number' ? (
-        <AppText variant="micro" color={selected ? '#000000' : palette.textFaint}>
+        <AppText variant="micro" color={selected ? palette.textInverse : palette.textFaint}>
           {count}
         </AppText>
       ) : null}
@@ -192,6 +208,8 @@ const avatarTones = [
 ] as const;
 
 export function Avatar({ firstName, lastName, size = 40, seed, square }: { firstName?: string; lastName?: string; size?: number; seed?: string; square?: boolean }) {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const key = seed ?? `${firstName ?? ''}${lastName ?? ''}`;
   const index = key.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) % avatarTones.length;
   const [background, color] = avatarTones[index];
@@ -208,11 +226,12 @@ export function Avatar({ firstName, lastName, size = 40, seed, square }: { first
   );
 }
 
-export function ProgressBar({ value, height = 5, tone = palette.brand, track = palette.surfaceSunken }: { value: number; height?: number; tone?: string; track?: string }) {
+export function ProgressBar({ value, height = 5, tone, track }: { value: number; height?: number; tone?: string; track?: string }) {
+  const { palette } = useTheme();
   const clamped = Math.max(0, Math.min(100, value));
   return (
-    <View style={{ height, borderRadius: height, backgroundColor: track, overflow: 'hidden' }}>
-      <View style={{ width: `${clamped}%`, height, borderRadius: height, backgroundColor: tone }} />
+    <View style={{ height, borderRadius: height, backgroundColor: track ?? palette.surfaceSunken, overflow: 'hidden' }}>
+      <View style={{ width: `${clamped}%`, height, borderRadius: height, backgroundColor: tone ?? palette.brand }} />
     </View>
   );
 }
@@ -232,6 +251,8 @@ export function KpiTile({
   tone?: 'default' | 'brand';
   icon?: keyof typeof Reicon.glyphMap;
 }) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const body = (
     <>
       <View style={styles.kpiTop}>
@@ -263,6 +284,8 @@ export function KpiTile({
 }
 
 export function Tag({ label, icon }: { label: string; icon?: keyof typeof Reicon.glyphMap }) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   return (
     <View style={styles.tag}>
       {icon ? <Reicon name={icon} size={12} color={palette.textMuted} /> : null}
@@ -273,7 +296,7 @@ export function Tag({ label, icon }: { label: string; icon?: keyof typeof Reicon
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   card: { borderRadius: radius.md },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: palette.border },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.lg, marginBottom: spacing.lg },
@@ -316,3 +339,5 @@ const styles = StyleSheet.create({
     backgroundColor: palette.surfaceRaised,
   },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

@@ -486,6 +486,7 @@ const en = {
     notificationsPrefs: 'Notification preferences',
     about: 'About',
     version: 'Version',
+    lightMode: 'Light mode',
     contactAgency: 'Contact your agency',
     callAgency: 'Call',
     emailAgency: 'Email',

@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Reicon } from '@/components/ui/icon';
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
@@ -25,6 +27,8 @@ export function EmptyState({
   style?: StyleProp<ViewStyle>;
   compact?: boolean;
 }) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   return (
     <View style={[styles.state, compact && styles.stateCompact, style]}>
       <View style={styles.iconWrap}>
@@ -44,6 +48,8 @@ export function EmptyState({
 }
 
 export function ErrorState({ onRetry, message }: { onRetry?: () => void; message?: string }) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { t } = useTranslation();
   return (
     <View style={styles.state}>
@@ -72,6 +78,7 @@ export function Skeleton({
   radiusValue?: number;
   style?: StyleProp<ViewStyle>;
 }) {
+  const { palette } = useTheme();
   const reduced = useReducedMotion();
   const opacity = useRef(new Animated.Value(0.45)).current;
 
@@ -94,6 +101,8 @@ export function Skeleton({
 }
 
 export function ListSkeleton({ rows = 4, showHeader = true }: { rows?: number; showHeader?: boolean }) {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   return (
     <View style={styles.skeletonList}>
       {showHeader ? <Skeleton height={20} width="45%" /> : null}
@@ -110,7 +119,7 @@ export function ListSkeleton({ rows = 4, showHeader = true }: { rows?: number; s
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   state: { alignItems: 'center', justifyContent: 'center', gap: spacing.md, paddingVertical: spacing['5xl'], paddingHorizontal: spacing.xl },
   stateCompact: { paddingVertical: spacing['3xl'] },
   iconWrap: {
@@ -142,3 +151,5 @@ const styles = StyleSheet.create({
   statCell: { flex: 1 },
   sectionLoading: { gap: spacing.md, paddingVertical: spacing.xl },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

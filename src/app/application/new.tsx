@@ -1,6 +1,9 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { LayoutAnimation, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -22,6 +25,8 @@ import { useLocale } from '@/i18n/use-locale';
 import { palette, radius, spacing } from '@/theme/tokens';
 
 export default function NewApplicationScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const router = useRouter();
   const { draftId, universityId: paramUniversityId, programId: paramProgramId } = useLocalSearchParams<{
     draftId?: string;
@@ -119,10 +124,10 @@ export default function NewApplicationScreen() {
         </View>
         <View style={styles.stepper}>
           {stepLabels.map((label, index) => (
-            <View key={label} style={styles.stepItem}>
+            <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: index === step, disabled: index > step }} disabled={index > step} onPress={() => transition(index)} style={styles.stepItem}>
               <View style={[styles.stepBar, { backgroundColor: index <= step ? palette.brand : palette.border }]} />
-              <AppText variant="micro" tone={index === step ? 'brand' : 'faint'} numberOfLines={1}>{label}</AppText>
-            </View>
+              <AppText variant="micro" tone={index === step ? 'brand' : 'faint'} numberOfLines={1}>{index + 1} · {label}</AppText>
+            </Pressable>
           ))}
         </View>
 
@@ -149,10 +154,17 @@ export default function NewApplicationScreen() {
                 }}
               />
               {university ? (
-                <View style={styles.universityPreview}>
-                  {universityCampusImages(university.logo).length ? (
-                    <UniversityCampusPhoto logo={university.logo} style={styles.campusPreview} accessibilityLabel={t('universities.campusPhoto', { name: locale === 'ar' ? university.nameAr : university.name })} />
-                  ) : <UniversityLogo logo={university.logo} size={48} />}
+                universityCampusImages(university.logo).length ? (
+                  <View style={styles.campusPreview}>
+                    <UniversityCampusPhoto logo={university.logo} style={StyleSheet.absoluteFill} accessibilityLabel={t('universities.campusPhoto', { name: locale === 'ar' ? university.nameAr : university.name })} />
+                    <LinearGradient colors={['transparent', 'rgba(0,0,0,0.82)']} style={StyleSheet.absoluteFill} />
+                    <View style={styles.campusCaption}>
+                      <AppText variant="heading" color="#FFFFFF" numberOfLines={2}>{locale === 'ar' ? university.nameAr : university.name}</AppText>
+                      <AppText variant="caption" color="#DAE4DE">{university.city} · {university.country}</AppText>
+                    </View>
+                  </View>
+                ) : <View style={styles.universityPreview}>
+                  <UniversityLogo logo={university.logo} size={48} />
                   <View style={styles.previewText}>
                     <AppText variant="bodyMedium" numberOfLines={1}>{locale === 'ar' ? university.nameAr : university.name}</AppText>
                     <AppText variant="caption" tone="muted">{university.city} · {university.country}</AppText>
@@ -273,7 +285,7 @@ export default function NewApplicationScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: palette.ink },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.xl, paddingVertical: spacing.sm },
   stepper: { flexDirection: 'row', gap: spacing.md, paddingHorizontal: spacing.xl, paddingBottom: spacing.md },
@@ -281,13 +293,14 @@ const styles = StyleSheet.create({
   stepBar: { height: 3, borderRadius: radius.pill },
   content: { paddingTop: spacing.lg, paddingBottom: spacing.xl, gap: spacing['2xl'] },
   universityPreview: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  campusPreview: { width: 76, height: 60, borderRadius: radius.md, backgroundColor: palette.surfaceRaised },
+  campusPreview: { height: 184, borderRadius: radius.xl, overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: palette.surfaceRaised },
+  campusCaption: { padding: spacing.xl, gap: spacing.xs },
   previewText: { flex: 1, gap: 2 },
   programPreview: { gap: spacing.sm, paddingVertical: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.border, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.border },
   intakeBlock: { gap: spacing.md },
   intakeOptions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   intakeOption: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.xl, borderRadius: radius.pill, backgroundColor: palette.surfaceRaised },
-  intakeOptionSelected: { backgroundColor: '#FFFFFF' },
+  intakeOptionSelected: { backgroundColor: palette.text },
   requirements: { gap: spacing.md },
   requirementsHeading: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
   requirementRow: { minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
@@ -302,3 +315,5 @@ const styles = StyleSheet.create({
   footerRow: { flexDirection: 'row', gap: spacing.md },
   footerButton: { flex: 1 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

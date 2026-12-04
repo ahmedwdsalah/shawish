@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +15,8 @@ import { percent } from '@/lib/format';
 import { palette, spacing } from '@/theme/tokens';
 
 export default function AdminReportsScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { t } = useTranslation();
   const { label } = useWorkflow();
   const home = useAdminHome();
@@ -103,7 +107,7 @@ export default function AdminReportsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   pad: { padding: spacing.xl },
   kpiGrid: { flexDirection: 'row', gap: spacing.lg },
   conversionCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
@@ -111,3 +115,5 @@ const styles = StyleSheet.create({
   noMargin: { marginBottom: 0 },
   block: { gap: spacing.lg },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

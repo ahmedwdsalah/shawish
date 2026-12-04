@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Reicon } from '@/components/ui/icon';
 import { useRouter, type Href } from 'expo-router';
 import { ScrollScreen, TabScreen } from '@/components/ui/screen';
@@ -11,6 +13,8 @@ import { useTranslation } from 'react-i18next';
 import type { PermissionKey } from '@/domain/types';
 
 export default function AdminManageScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const router = useRouter();
   const { t } = useTranslation();
   const can = usePermissions();
@@ -130,7 +134,7 @@ export default function AdminManageScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   card: { paddingHorizontal: spacing.xl },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: palette.border, marginStart: 46 },
   iconWrap: {
@@ -142,3 +146,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

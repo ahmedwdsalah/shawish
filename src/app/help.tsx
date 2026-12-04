@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Reicon } from '@/components/ui/icon';
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -17,6 +19,8 @@ import { useSession } from '@/data/store';
 import { palette, spacing } from '@/theme/tokens';
 
 export default function HelpScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const router = useRouter();
   const { t } = useTranslation();
   const toast = useToast();
@@ -57,6 +61,13 @@ export default function HelpScreen() {
     <>
       <Stack.Screen options={{ title: t('help.title') }} />
       <ScrollScreen>
+        {session?.role === 'student' ? (
+          <View style={styles.studentSupport}>
+            <Reicon name="chatbubble-ellipses-outline" size={28} color={palette.brand} />
+            <AppText variant="title">{t('help.supportTitle')}</AppText>
+            <Button label={t('home.messageAdvisor')} icon="chatbubble-outline" onPress={() => setAskOpen(true)} fullWidth />
+          </View>
+        ) : null}
         <View>
           <SectionHeader title={t('help.faq')} />
           <Card padded={false}>
@@ -85,10 +96,6 @@ export default function HelpScreen() {
             ))}
           </Card>
         </View>
-
-        {session?.role === 'student' ? (
-          <Button label={t('help.supportTitle')} icon="help-buoy-outline" onPress={() => setAskOpen(true)} fullWidth />
-        ) : null}
 
         <View>
           <SectionHeader title={t('help.contact')} />
@@ -165,7 +172,8 @@ export default function HelpScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
+  studentSupport: { padding: spacing.xl, borderRadius: 18, backgroundColor: palette.surface, gap: spacing.lg },
   faqRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.lg, paddingHorizontal: spacing.xl, paddingVertical: spacing.lg },
   faqBody: { flex: 1, gap: spacing.sm },
   officeCard: { gap: spacing.lg },
@@ -173,3 +181,5 @@ const styles = StyleSheet.create({
   officeIcon: { width: 28, height: 28, borderRadius: 14, backgroundColor: palette.brandWash, alignItems: 'center', justifyContent: 'center' },
   officeBody: { flex: 1, gap: 1 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

@@ -1,3 +1,4 @@
+import { useTheme } from '@/theme/use-theme';
 import { Reicon } from '@/components/ui/icon';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -12,6 +13,7 @@ import { AppText } from '@/components/ui/text';
 import { palette, spacing } from '@/theme/tokens';
 
 export default function ForgotPasswordScreen() {
+  const { palette } = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
   const [email, setEmail] = useState('');

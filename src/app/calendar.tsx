@@ -1,7 +1,9 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Reicon } from '@/components/ui/icon';
 import { Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { MonthGrid } from '@/components/domain/month-grid';
@@ -16,13 +18,15 @@ import { useRequestAppointment, useUpdateAppointmentStatus } from '@/data/mutati
 import { useAppointments, useStudentHome, useTasks } from '@/data/queries';
 import { useCurrentStaff, useCurrentStudent, useSession } from '@/data/store';
 import type { Appointment, AppointmentMode } from '@/domain/types';
-import { formatDate, formatTime } from '@/lib/format';
+import { formatDate, formatMonthYear, formatTime, formatWeekday } from '@/lib/format';
 import { useLocale } from '@/i18n/use-locale';
 import { palette, spacing } from '@/theme/tokens';
 
 const times = ['09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
 
 export default function CalendarScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { t } = useTranslation();
   const { locale } = useLocale();
   const toast = useToast();
@@ -39,6 +43,7 @@ export default function CalendarScreen() {
   const [selected, setSelected] = useState(new Date());
   const [requestOpen, setRequestOpen] = useState(false);
   const [activeAppointment, setActiveAppointment] = useState<Appointment | null>(null);
+  const [monthOpen, setMonthOpen] = useState(false);
 
   const [title, setTitle] = useState(t('messages.requestAppointment'));
   const [mode, setMode] = useState<AppointmentMode>('online');
@@ -84,21 +89,44 @@ export default function CalendarScreen() {
     date.setDate(date.getDate() + index + 1);
     return date;
   });
+  const week = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(selected);
+    date.setDate(selected.getDate() - ((selected.getDay() + 6) % 7) + index);
+    return date;
+  });
 
   return (
     <>
       <Stack.Screen options={{ title: t('calendar.title') }} />
       <ScrollScreen>
-        <Card>
-          <MonthGrid cursor={cursor} onChangeMonth={setCursor} marked={marked} selected={selected} onSelect={setSelected} />
-        </Card>
+        {isStudent ? (
+          <View style={styles.studentCalendar}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('calendar.monthTitle')} accessibilityState={{ expanded: monthOpen }} onPress={() => setMonthOpen((open) => !open)} style={styles.studentMonth}>
+              <AppText variant="heading">{formatMonthYear(selected, locale)}</AppText>
+              <Reicon name="chevron-down" size={17} color={palette.textMuted} />
+            </Pressable>
+            {monthOpen ? (
+              <MonthGrid cursor={cursor} onChangeMonth={setCursor} marked={marked} selected={selected} onSelect={(day) => { setSelected(day); setCursor(day); setMonthOpen(false); }} />
+            ) : (
+              <View style={styles.studentWeek}>
+                {week.map((day) => {
+                  const active = day.toDateString() === selected.toDateString();
+                  return <Pressable key={day.toDateString()} accessibilityRole="button" accessibilityLabel={formatDate(day.toISOString(), locale, 'long')} accessibilityState={{ selected: active }} onPress={() => { setSelected(day); setCursor(day); }} style={styles.studentDay}>
+                    <AppText variant="micro" tone={active ? 'default' : 'faint'} numberOfLines={1} adjustsFontSizeToFit>{formatWeekday(day, locale)}</AppText>
+                    <View style={[styles.studentDayNumber, active && { backgroundColor: palette.brand }]}><AppText variant="bodyMedium" color={active ? palette.brandInk : palette.text}>{day.getDate()}</AppText></View>
+                    <View style={[styles.studentMark, { backgroundColor: marked.has(day.toDateString()) ? palette.brand : 'transparent' }]} />
+                  </Pressable>;
+                })}
+              </View>
+            )}
+          </View>
+        ) : <Card><MonthGrid cursor={cursor} onChangeMonth={setCursor} marked={marked} selected={selected} onSelect={setSelected} /></Card>}
 
         <View>
-          <SectionHeader
-            title={formatDate(selected.toISOString(), locale, 'long')}
-            actionLabel={isStudent ? t('calendar.requestTitle') : undefined}
-            onAction={isStudent ? () => setRequestOpen(true) : undefined}
-          />
+          {isStudent ? <View style={styles.studentDateHeader}>
+            <AppText variant="title" style={styles.studentDateTitle}>{formatDate(selected.toISOString(), locale, 'long')}</AppText>
+            <Pressable accessibilityRole="button" onPress={() => setRequestOpen(true)} style={styles.studentRequest}><AppText variant="label" tone="brand">{t('calendar.requestTitle')}</AppText></Pressable>
+          </View> : <SectionHeader title={formatDate(selected.toISOString(), locale, 'long')} />}
           <Card padded={false}>
             {dayAppointments.length ? (
               dayAppointments.map((appointment, index) => (
@@ -127,6 +155,7 @@ export default function CalendarScreen() {
                     {!isStudent ? (
                       <Button label={t('common.open')} size="sm" variant="secondary" onPress={() => setActiveAppointment(appointment)} />
                     ) : null}
+                    {isStudent ? <Pressable accessibilityRole="button" accessibilityLabel={appointment.title} onPress={() => setActiveAppointment(appointment)} style={StyleSheet.absoluteFill} /> : null}
                   </View>
                 </View>
               ))
@@ -249,7 +278,7 @@ export default function CalendarScreen() {
                 size="sm"
               />
             </Card>
-            <Button
+            {!isStudent ? <><Button
               label={t('calendar.confirm')}
               onPress={() => {
                 updateStatus.mutate({ id: activeAppointment.id, status: 'confirmed' }, { onSuccess: () => { setActiveAppointment(null); toast.show(t('calendar.confirm')); } });
@@ -271,7 +300,7 @@ export default function CalendarScreen() {
                 updateStatus.mutate({ id: activeAppointment.id, status: 'cancelled' }, { onSuccess: () => { setActiveAppointment(null); } });
               }}
               fullWidth
-            />
+            /></> : null}
           </View>
         ) : null}
       </AppSheet>
@@ -279,7 +308,16 @@ export default function CalendarScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
+  studentCalendar: { gap: spacing.xl, paddingVertical: spacing.md },
+  studentDateHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, marginBottom: spacing.lg },
+  studentDateTitle: { flex: 1 },
+  studentRequest: { minHeight: 44, justifyContent: 'center', alignSelf: 'center' },
+  studentMonth: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
+  studentWeek: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.xs },
+  studentDay: { flex: 1, alignItems: 'center', gap: spacing.sm },
+  studentDayNumber: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  studentMark: { width: 4, height: 4, borderRadius: 2 },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: palette.border, marginStart: spacing.xl },
   appointmentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, padding: spacing.xl },
   timeBadge: { paddingHorizontal: spacing.md, paddingVertical: 4, borderRadius: 8, backgroundColor: palette.surfaceRaised },
@@ -289,3 +327,5 @@ const styles = StyleSheet.create({
   advisor: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   chipRow: { flexDirection: 'row', gap: spacing.md, flexWrap: 'wrap' },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

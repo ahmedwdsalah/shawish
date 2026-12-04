@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Stack, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -14,6 +16,8 @@ import type { DegreeLevel } from '@/domain/types';
 import { palette, spacing } from '@/theme/tokens';
 
 export default function ProgramsConfigScreen() {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const router = useRouter();
   const { t } = useTranslation();
   const can = usePermissions();
@@ -96,9 +100,11 @@ export default function ProgramsConfigScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   pad: { padding: spacing.xl },
   chips: { flexDirection: 'row', gap: spacing.md, flexWrap: 'wrap' },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingHorizontal: spacing.xl, paddingVertical: spacing.lg },
   body: { flex: 1, gap: 1 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

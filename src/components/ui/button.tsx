@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Reicon } from '@/components/ui/icon';
 import * as Haptics from 'expo-haptics';
 import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
@@ -14,27 +16,14 @@ export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> 
   size?: Size;
   icon?: keyof typeof Reicon.glyphMap;
   iconPosition?: 'leading' | 'trailing';
+  labelColor?: string;
   loading?: boolean;
   fullWidth?: boolean;
   style?: StyleProp<ViewStyle>;
   haptic?: 'light' | 'medium' | 'none';
 }
 
-const containerByVariant: Record<Variant, ViewStyle> = {
-  primary: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF' },
-  secondary: { backgroundColor: 'transparent', borderColor: palette.borderStrong },
-  tonal: { backgroundColor: palette.surfaceRaised, borderColor: palette.surfaceRaised },
-  ghost: { backgroundColor: 'transparent', borderColor: 'transparent' },
-  danger: { backgroundColor: 'transparent', borderColor: palette.red },
-};
 
-const labelTone: Record<Variant, string> = {
-  primary: '#000000',
-  secondary: palette.text,
-  tonal: palette.text,
-  ghost: palette.text,
-  danger: palette.red,
-};
 
 export function Button({
   label,
@@ -42,6 +31,7 @@ export function Button({
   size = 'md',
   icon,
   iconPosition = 'leading',
+  labelColor,
   loading = false,
   fullWidth = false,
   disabled,
@@ -50,6 +40,23 @@ export function Button({
   onPress,
   ...rest
 }: ButtonProps) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
+  const containerByVariant: Record<Variant, ViewStyle> = {
+    primary: { backgroundColor: palette.text, borderColor: palette.text },
+    secondary: { backgroundColor: 'transparent', borderColor: palette.borderStrong },
+    tonal: { backgroundColor: palette.surfaceRaised, borderColor: palette.surfaceRaised },
+    ghost: { backgroundColor: 'transparent', borderColor: 'transparent' },
+    danger: { backgroundColor: 'transparent', borderColor: palette.red },
+  };
+
+  const labelTone: Record<Variant, string> = {
+    primary: palette.textInverse,
+    secondary: palette.text,
+    tonal: palette.text,
+    ghost: palette.text,
+    danger: palette.red,
+  };
   const isDisabled = disabled || loading;
   const height = size === 'sm' ? 32 : 40;
   const iconSize = size === 'sm' ? 15 : 16;
@@ -81,14 +88,14 @@ export function Button({
       {...rest}
     >
       {loading ? (
-        <ActivityIndicator size="small" color={variant === 'primary' ? '#000000' : palette.text} />
+        <ActivityIndicator size="small" color={variant === 'primary' ? palette.textInverse : palette.text} />
       ) : (
         <View style={styles.content}>
-          {icon && iconPosition === 'leading' ? <Reicon name={icon} size={iconSize} color={labelTone[variant]} /> : null}
-          <AppText variant={size === 'sm' ? 'label' : 'bodyMedium'} weight="bold" color={labelTone[variant]} numberOfLines={1}>
+          {icon && iconPosition === 'leading' ? <Reicon name={icon} size={iconSize} color={labelColor ?? labelTone[variant]} /> : null}
+          <AppText variant={size === 'sm' ? 'label' : 'bodyMedium'} weight="bold" color={labelColor ?? labelTone[variant]} numberOfLines={1}>
             {label}
           </AppText>
-          {icon && iconPosition === 'trailing' ? <Reicon name={icon} size={iconSize} color={labelTone[variant]} /> : null}
+          {icon && iconPosition === 'trailing' ? <Reicon name={icon} size={iconSize} color={labelColor ?? labelTone[variant]} /> : null}
         </View>
       )}
     </Pressable>
@@ -101,12 +108,15 @@ export interface IconButtonProps {
   accessibilityLabel: string;
   size?: number;
   iconSize?: number;
+  iconColor?: string;
   variant?: 'plain' | 'surface';
   badge?: number;
   disabled?: boolean;
 }
 
-export function IconButton({ icon, onPress, accessibilityLabel, size = 36, iconSize = 20, variant = 'plain', badge, disabled }: IconButtonProps) {
+export function IconButton({ icon, onPress, accessibilityLabel, size = 36, iconSize = 20, iconColor, variant = 'plain', badge, disabled }: IconButtonProps) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   return (
     <Pressable
       accessibilityRole="button"
@@ -130,7 +140,7 @@ export function IconButton({ icon, onPress, accessibilityLabel, size = 36, iconS
         },
       ]}
     >
-      <Reicon name={icon} size={iconSize} color={palette.text} />
+      <Reicon name={icon} size={iconSize} color={iconColor ?? palette.text} />
       {badge && badge > 0 ? (
         <View style={styles.badge}>
           <AppText variant="micro" weight="bold" color={palette.brandInk}>
@@ -142,7 +152,7 @@ export function IconButton({ icon, onPress, accessibilityLabel, size = 36, iconS
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   base: {
     borderRadius: radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
@@ -166,3 +176,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

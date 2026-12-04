@@ -1,9 +1,11 @@
+import { useTheme } from '@/theme/use-theme';
 import { useRef, useState } from 'react';
 import { RefreshControl } from 'react-native';
 
 import { palette } from '@/theme/tokens';
 
 export function usePullRefresh(refetch: () => Promise<unknown>) {
+  const { palette } = useTheme();
   const pulling = useRef(false);
   const [refreshing, setRefreshing] = useState(false);
 

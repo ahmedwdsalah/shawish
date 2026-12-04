@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Reicon } from '@/components/ui/icon';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
@@ -21,6 +23,8 @@ import { palette, radius, spacing } from '@/theme/tokens';
 const tones: WorkflowStatus['tone'][] = ['neutral', 'info', 'brand', 'accent', 'teal', 'success', 'danger'];
 
 export default function StatusConfigScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { t } = useTranslation();
   const toast = useToast();
   const can = usePermissions();
@@ -128,10 +132,12 @@ export default function StatusConfigScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   pad: { padding: spacing.xl },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingHorizontal: spacing.xl, paddingVertical: spacing.lg },
   orderBadge: { width: 22, height: 22, borderRadius: radius.xs, backgroundColor: palette.surfaceSunken, alignItems: 'center', justifyContent: 'center' },
   rowBody: { flex: 1, gap: 1 },
   tones: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

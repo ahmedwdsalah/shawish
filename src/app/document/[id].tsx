@@ -1,9 +1,11 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Reicon } from '@/components/ui/icon';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -28,7 +30,9 @@ const MAX_BYTES = 10 * 1024 * 1024;
 const ALLOWED = ['application/pdf', 'image/jpeg', 'image/png', 'image/heic'];
 
 export default function DocumentDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
+  const { id, upload: uploadRequested } = useLocalSearchParams<{ id: string; upload?: string }>();
   const router = useRouter();
   const { t } = useTranslation();
   const { locale } = useLocale();
@@ -46,6 +50,7 @@ export default function DocumentDetailScreen() {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewError, setPreviewError] = useState(false);
   const [reason, setReason] = useState('');
+  const openedUpload = useRef(false);
 
   const isStudent = session?.role === 'student';
   const canVerify = can('documents.verify');
@@ -118,6 +123,12 @@ export default function DocumentDetailScreen() {
   };
 
   useEffect(() => setPreviewError(false), [data?.document.localUri]);
+  useEffect(() => {
+    if (uploadRequested === '1' && isStudent && data && !openedUpload.current) {
+      openedUpload.current = true;
+      setActionsOpen(true);
+    }
+  }, [uploadRequested, isStudent, data]);
 
   if (isLoading) {
     return (
@@ -168,6 +179,11 @@ export default function DocumentDetailScreen() {
                 <AppText variant="micro" tone="faint">{document.fileType.split('/').pop()?.toUpperCase()} · {formatBytes(document.sizeBytes, locale)}</AppText>
               </View>
             )
+          ) : isStudent ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={t('documents.chooseFile')} onPress={() => setActionsOpen(true)} style={styles.studentEmptyPreview}>
+              <Image source={require('../../../assets/student/documents-folder.png')} contentFit="contain" style={styles.studentFolder} accessible={false} />
+              <AppText variant="bodyMedium">{t('documents.chooseFile')}</AppText>
+            </Pressable>
           ) : null}
 
           <View style={styles.identity}>
@@ -292,7 +308,7 @@ export default function DocumentDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: palette.ink },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.xl, paddingVertical: spacing.sm },
   headerSpacer: { width: 36, height: 36 },
@@ -301,6 +317,8 @@ const styles = StyleSheet.create({
   imagePreview: { height: 320, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: palette.surfaceSunken },
   previewImage: { width: '100%', height: '100%' },
   filePreview: { minHeight: 180, alignItems: 'center', justifyContent: 'center', gap: spacing.md, borderRadius: radius.lg, backgroundColor: palette.surfaceRaised, padding: spacing.xl },
+  studentEmptyPreview: { minHeight: 220, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, borderRadius: radius.xl, borderWidth: 1, borderStyle: 'dashed', borderColor: palette.borderStrong, backgroundColor: palette.surface },
+  studentFolder: { width: 140, height: 140 },
   identity: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.lg, paddingBottom: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.border },
   identityText: { flex: 1, gap: spacing.xs },
   metadata: { gap: spacing.md },
@@ -316,3 +334,5 @@ const styles = StyleSheet.create({
   actionButton: { flex: 1 },
   uploading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.md, paddingVertical: spacing.md },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

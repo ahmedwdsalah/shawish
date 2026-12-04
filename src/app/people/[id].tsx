@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Reicon } from '@/components/ui/icon';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -24,6 +26,8 @@ import { palette, radius, spacing } from '@/theme/tokens';
 type Tab = 'overview' | 'applications' | 'documents' | 'notes' | 'tasks';
 
 export default function StudentProfileScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { t } = useTranslation();
@@ -412,7 +416,7 @@ export default function StudentProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   pad: { padding: spacing.xl },
   headerActions: { flexDirection: 'row', gap: spacing.xs },
   hero: { gap: spacing.lg },
@@ -448,3 +452,5 @@ const styles = StyleSheet.create({
   footerButton: { flex: 1 },
   staffOption: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingVertical: spacing.md },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Reicon } from '@/components/ui/icon';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
@@ -23,6 +25,8 @@ import { useIsRTL, useLocale } from '@/i18n/use-locale';
 import { palette, radius, spacing } from '@/theme/tokens';
 
 export default function ChatScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { t } = useTranslation();
@@ -31,6 +35,7 @@ export default function ChatScreen() {
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const session = useSession((state) => state.session);
+  const isStudent = session?.role === 'student';
   const { data, isLoading, isError, refetch } = useThread(id);
   const studentId = session?.role === 'student' ? session.studentId : data?.student.id;
   const { data: documents } = useStudentDocuments(studentId);
@@ -111,7 +116,7 @@ export default function ChatScreen() {
                   {showDate ? <AppText variant="caption" tone="muted" align="center" style={styles.dateLabel}>{formatDate(item.createdAt, locale, 'long')}</AppText> : null}
                   <View style={[styles.messageRow, mine && styles.messageRowMine]}>
                     {showAvatar ? <Avatar firstName={otherName} lastName={otherLastName} size={28} /> : null}
-                    <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleOther, !showAvatar && !mine && styles.bubbleIndented]}>
+                    <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleOther, isStudent && styles.studentBubble, !showAvatar && !mine && styles.bubbleIndented]}>
                       {body ? <AppText variant="body" style={styles.messageText}>{body}</AppText> : null}
                       {item.attachment ? (
                         <Pressable
@@ -119,16 +124,16 @@ export default function ChatScreen() {
                           accessibilityLabel={`${t('messages.attachment')}: ${item.attachment.name}`}
                           disabled={!item.attachment.documentId}
                           onPress={() => item.attachment?.documentId && router.push(`/document/${item.attachment.documentId}`)}
-                          style={({ pressed }) => [styles.attachment, pressed && styles.pressed]}
+                          style={({ pressed }) => [styles.attachment, isStudent && styles.studentAttachment, pressed && styles.pressed]}
                         >
                           {attachmentDocument?.localUri && attachmentDocument.fileType.startsWith('image/') ? (
-                            <Image source={{ uri: attachmentDocument.localUri }} contentFit="cover" style={styles.attachmentImage} accessible={false} />
-                          ) : <Reicon name={item.attachment.kind === 'image' ? 'image-outline' : 'document-text-outline'} size={18} color={mine ? palette.brandInk : palette.text} />}
+                            <Image source={{ uri: attachmentDocument.localUri }} contentFit="cover" style={[styles.attachmentImage, isStudent && styles.studentAttachmentImage]} accessible={false} />
+                          ) : <Reicon name={item.attachment.kind === 'image' ? 'image-outline' : 'document-text-outline'} size={18} color={palette.text} />}
                           <View style={styles.attachmentText}>
-                            <AppText variant="caption" weight="semibold" color={mine ? palette.brandInk : palette.text} numberOfLines={1}>{item.attachment.name}</AppText>
-                            <AppText variant="micro" color={mine ? '#333333' : palette.textMuted}>{t('messages.attachment')}</AppText>
+                            <AppText variant="caption" weight="semibold" color={palette.text} numberOfLines={1}>{item.attachment.name}</AppText>
+                            <AppText variant="micro" color={palette.textMuted}>{t('messages.attachment')}</AppText>
                           </View>
-                          {item.attachment.documentId ? <Reicon name="chevron-forward" size={14} color={mine ? palette.brandInk : palette.textMuted} /> : null}
+                          {item.attachment.documentId ? <Reicon name="chevron-forward" size={14} color={palette.textMuted} /> : null}
                         </Pressable>
                       ) : null}
                     </View>
@@ -151,7 +156,7 @@ export default function ChatScreen() {
         ) : null}
 
         <KeyboardStickyView offset={{ closed: 0, opened: Math.max(0, insets.bottom - spacing.md) }}>
-          <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
+          <View style={[styles.composer, isStudent && styles.studentComposer, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
             <IconButton icon="document-attach-outline" accessibilityLabel={t('messages.attachment')} onPress={() => setAttachmentOpen(true)} />
             <TextInput
               value={draft}
@@ -161,7 +166,7 @@ export default function ChatScreen() {
               selectionColor={palette.brand}
               multiline
               accessibilityLabel={t('messages.composerHint')}
-              style={[styles.input, { textAlign: isRTL ? 'right' : 'left' }]}
+              style={[styles.input, isStudent && styles.studentInput, { textAlign: isRTL ? 'right' : 'left' }]}
               onSubmitEditing={send}
               returnKeyType="send"
               submitBehavior="submit"
@@ -174,7 +179,7 @@ export default function ChatScreen() {
               onPress={send}
               style={[styles.sendButton, { opacity: draft.trim() || pendingAttachment ? 1 : 0.4 }]}
             >
-              <Reicon name="arrow-forward" size={18} color={palette.brandInk} />
+              <Reicon name="arrow-forward" size={18} color={palette.textInverse} />
             </Pressable>
           </View>
         </KeyboardStickyView>
@@ -213,7 +218,7 @@ export default function ChatScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   root: { flex: 1, backgroundColor: palette.ink },
   pad: { padding: spacing.xl },
   list: { paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing['3xl'] },
@@ -224,10 +229,13 @@ const styles = StyleSheet.create({
   bubble: { maxWidth: '84%', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: radius.lg, gap: spacing.sm },
   bubbleMine: { backgroundColor: palette.brandWash, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(30,215,96,0.4)' },
   bubbleOther: { backgroundColor: palette.surfaceRaised, borderWidth: StyleSheet.hairlineWidth, borderColor: palette.border },
+  studentBubble: { borderRadius: 20, paddingHorizontal: spacing.xl, paddingVertical: spacing.lg, borderWidth: 0 },
   bubbleIndented: { marginStart: 28 + spacing.sm },
   messageText: { fontSize: 15, lineHeight: 21 },
   attachment: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minWidth: 180, maxWidth: 260, padding: spacing.sm, borderRadius: radius.md, backgroundColor: 'rgba(0,0,0,0.08)' },
   attachmentImage: { width: 44, height: 44, borderRadius: radius.sm },
+  studentAttachment: { borderRadius: 14, padding: spacing.md, backgroundColor: palette.surface },
+  studentAttachmentImage: { width: 70, height: 70, borderRadius: 10 },
   attachmentText: { flex: 1, gap: 1 },
   timeLabel: { marginBottom: spacing.md, paddingHorizontal: 2 },
   timeLabelOther: { marginStart: 28 + spacing.sm },
@@ -235,10 +243,14 @@ const styles = StyleSheet.create({
   attachmentDraft: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginHorizontal: spacing.xl, marginBottom: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.md, backgroundColor: palette.surfaceRaised },
   attachmentDraftName: { flex: 1 },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md, paddingHorizontal: spacing.xl, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.border, backgroundColor: palette.inkRaised },
+  studentComposer: { borderTopWidth: 0, paddingTop: spacing.lg },
   input: { flex: 1, minHeight: 40, maxHeight: 120, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: radius.pill, backgroundColor: palette.input, color: palette.text, fontSize: 14 },
-  sendButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  studentInput: { minHeight: 46, paddingHorizontal: spacing.xl, fontSize: 15 },
+  sendButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: palette.text, alignItems: 'center', justifyContent: 'center' },
   documentOption: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: spacing.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.border },
   documentOptionText: { flex: 1, gap: 2 },
   noDocuments: { gap: spacing.lg, paddingVertical: spacing.xl },
   pressed: { opacity: 0.75 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

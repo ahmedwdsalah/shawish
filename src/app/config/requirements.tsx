@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Stack } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +15,8 @@ import { usePermissions } from '@/data/store';
 import { palette, spacing } from '@/theme/tokens';
 
 export default function RequirementsConfigScreen() {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { t } = useTranslation();
   const can = usePermissions();
   const { data, isLoading } = useConfig();
@@ -73,8 +77,10 @@ export default function RequirementsConfigScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   pad: { padding: spacing.xl },
   row: { paddingHorizontal: spacing.xl, paddingVertical: spacing.lg, gap: spacing.sm },
   rowHeader: { gap: 2 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

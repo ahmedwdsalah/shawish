@@ -1,4 +1,7 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Reicon } from '@/components/ui/icon';
+import * as Haptics from 'expo-haptics';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
@@ -6,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { Timeline, UniversityLogo, useRelativeLabel } from '@/components/domain/cards';
+import { UniversityCampusPhoto, universityCampusImages } from '@/components/domain/university-campus';
 import { DocumentBadge, useWorkflow } from '@/components/domain/status';
 import { Button, IconButton } from '@/components/ui/button';
 import { ErrorState, ListSkeleton } from '@/components/ui/feedback';
@@ -23,10 +27,30 @@ import { formatDate, formatMoney } from '@/lib/format';
 import { useLocale } from '@/i18n/use-locale';
 import { layout, palette, radius, spacing } from '@/theme/tokens';
 
-function ApplicationStageRail({ statuses, current }: { statuses: ReturnType<typeof useWorkflow>['activeStatuses']; current: ApplicationStatusKey }) {
+function ApplicationStageRail({ statuses, current, interactive = false }: { statuses: ReturnType<typeof useWorkflow>['activeStatuses']; current: ApplicationStatusKey; interactive?: boolean }) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const stages = statuses.filter((entry) => !entry.isTerminal);
   const currentOrder = statuses.find((entry) => entry.key === current)?.order ?? 0;
   const completed = stages.filter((entry) => entry.order <= currentOrder).length;
+  const [selected, setSelected] = useState<ApplicationStatusKey>(current);
+  const { locale } = useLocale();
+
+  if (interactive) {
+    const active = statuses.find((entry) => entry.key === selected);
+    return (
+      <View style={styles.studentStageGroup}>
+        <View style={styles.stageRail}>
+          {stages.map((entry) => (
+            <Pressable key={entry.key} accessibilityRole="button" accessibilityLabel={locale === 'ar' ? entry.labelAr : entry.label} accessibilityState={{ selected: entry.key === selected }} onPress={() => { setSelected(entry.key); void Haptics.selectionAsync(); }} style={styles.studentStageTouch}>
+              <View style={[styles.stageSegment, { flex: 0, backgroundColor: entry.order <= currentOrder ? palette.brand : palette.border, height: entry.key === selected ? 7 : 4 }]} />
+            </Pressable>
+          ))}
+        </View>
+        {active ? <AppText variant="caption" tone="muted">{locale === 'ar' ? active.labelAr : active.label}</AppText> : null}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.stageRail} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: stages.length, now: completed }}>
@@ -38,6 +62,8 @@ function ApplicationStageRail({ statuses, current }: { statuses: ReturnType<type
 }
 
 export default function ApplicationDetailScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { t } = useTranslation();
@@ -128,6 +154,8 @@ export default function ApplicationDetailScreen() {
             {!isStudent && data.thread ? <IconButton icon="chatbubble-ellipses-outline" accessibilityLabel={t('applications.contactAdvisor')} onPress={openConversation} variant="surface" /> : null}
           </View>
 
+          {isStudent && universityCampusImages(university.logo).length ? <UniversityCampusPhoto logo={university.logo} style={styles.studentCampus} accessibilityLabel={universityName} /> : null}
+
           <View style={styles.identity}>
             <View style={styles.identityTop}>
               <UniversityLogo logo={university.logo} size={56} radiusValue={radius.md} />
@@ -140,7 +168,7 @@ export default function ApplicationDetailScreen() {
               <AppText variant="heading" tone={application.status === 'rejected' ? 'danger' : application.status === 'accepted' ? 'success' : 'default'}>{label(application.status)}</AppText>
               <AppText variant="caption" tone="muted" numberOfLines={1}>{application.intake} · {application.code}</AppText>
             </View>
-            {!workflow.isTerminal(application.status) ? <ApplicationStageRail statuses={activeStatuses} current={application.status} /> : null}
+            {!workflow.isTerminal(application.status) ? <ApplicationStageRail statuses={activeStatuses} current={application.status} interactive={isStudent} /> : null}
             <View style={styles.facts}>
               <View style={styles.fact}>
                 <AppText variant="caption" tone="muted">{t('applications.lastUpdate')}</AppText>
@@ -309,18 +337,21 @@ export default function ApplicationDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: palette.ink },
   loadingTop: { paddingHorizontal: spacing.xl, paddingVertical: spacing.sm },
   pad: { padding: spacing.xl },
   content: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: layout.tabBarClearance, gap: spacing['3xl'] },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  studentCampus: { width: '100%', height: 190, borderRadius: radius.xl, backgroundColor: palette.surfaceRaised },
   identity: { gap: spacing.lg },
   identityTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   identityText: { flex: 1, gap: spacing.xs },
   statusLine: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing.md },
   stageRail: { flexDirection: 'row', gap: spacing.xs },
   stageSegment: { flex: 1, height: 4, borderRadius: radius.pill },
+  studentStageGroup: { gap: spacing.sm },
+  studentStageTouch: { flex: 1, minHeight: 44, justifyContent: 'center' },
   facts: { flexDirection: 'row', gap: spacing.xl, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.border, paddingTop: spacing.md },
   fact: { flex: 1, gap: spacing.xs },
   studentLink: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.border },
@@ -345,3 +376,5 @@ const styles = StyleSheet.create({
   statusOptionBody: { flex: 1, gap: 1 },
   pressed: { opacity: 0.75 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

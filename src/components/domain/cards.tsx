@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Reicon } from '@/components/ui/icon';
 import { useRouter } from 'expo-router';
 import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from 'react-native';
@@ -25,6 +27,8 @@ const universityLogos: Record<string, ImageSourcePropType> = {
 };
 
 export function UniversityLogo({ logo, size = 44, radiusValue = radius.md }: { logo: string; size?: number; radiusValue?: number }) {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const source = universityLogos[logo] ?? universityLogos.gelisim;
   return (
     <View style={[styles.logoPlate, { width: size, height: size, borderRadius: radiusValue }]}>
@@ -43,6 +47,8 @@ export function useRelativeLabel() {
 }
 
 export function ApplicationCard({ item, showStudent = false, onPress }: { item: ApplicationSummary; showStudent?: boolean; onPress?: () => void }) {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const router = useRouter();
   const { locale } = useLocale();
   const { t } = useTranslation();
@@ -121,6 +127,8 @@ export function ApplicationCard({ item, showStudent = false, onPress }: { item: 
 }
 
 export function DocumentRow({ document, onPress }: { document: DocumentRecord; onPress: () => void }) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { locale } = useLocale();
   const { t } = useTranslation();
   const tone =
@@ -173,6 +181,8 @@ export function DocumentRow({ document, onPress }: { document: DocumentRecord; o
 }
 
 export function StudentRow({ item, onPress }: { item: StudentSummary; onPress: () => void }) {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { t } = useTranslation();
   const relative = useRelativeLabel();
   const pending = item.pendingDocuments;
@@ -224,6 +234,8 @@ export function TaskRow({
   onPress?: () => void;
   showStudent?: string;
 }) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { locale } = useLocale();
   const { t } = useTranslation();
   const due = dueState(task.dueAt);
@@ -279,6 +291,8 @@ export function TaskRow({
 }
 
 export function ThreadRow({ item, accountId, onPress }: { item: ThreadSummary; accountId: string; onPress: () => void }) {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { locale } = useLocale();
   const { t } = useTranslation();
   const relative = useRelativeLabel();
@@ -325,17 +339,20 @@ export function ThreadRow({ item, accountId, onPress }: { item: ThreadSummary; a
   );
 }
 
-const timelineTone: Record<TimelineItem['kind'], string> = {
-  created: palette.slate,
-  status: palette.blue,
-  document: palette.violet,
-  note: palette.textFaint,
-  message: palette.teal,
-  offer: palette.green,
-};
+
 
 export function Timeline({ items }: { items: TimelineItem[] }) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { locale } = useLocale();
+  const timelineTone: Record<TimelineItem['kind'], string> = {
+    created: palette.slate,
+    status: palette.blue,
+    document: palette.violet,
+    note: palette.textFaint,
+    message: palette.teal,
+    offer: palette.green,
+  };
   return (
     <View>
       {items.map((item, index) => {
@@ -374,7 +391,7 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   pressed: { opacity: 0.7 },
   logoPlate: { backgroundColor: '#EFEAE1', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   appCard: { gap: spacing.lg, padding: spacing.xl },
@@ -427,3 +444,5 @@ const styles = StyleSheet.create({
   timelineTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing.md },
   timelineTitle: { flex: 1 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

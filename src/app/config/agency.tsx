@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Reicon } from '@/components/ui/icon';
 import { Stack } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -18,6 +20,8 @@ import type { LocaleCode } from '@/domain/types';
 import { palette, spacing } from '@/theme/tokens';
 
 export default function AgencyConfigScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { t } = useTranslation();
   const toast = useToast();
   const can = usePermissions();
@@ -148,7 +152,7 @@ export default function AgencyConfigScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   pad: { padding: spacing.xl },
   form: { gap: spacing.lg },
   chips: { flexDirection: 'row', gap: spacing.md },
@@ -156,3 +160,5 @@ const styles = StyleSheet.create({
   officeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingVertical: spacing.md },
   officeBody: { flex: 1, gap: 1 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

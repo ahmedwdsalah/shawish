@@ -1,5 +1,8 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
@@ -20,6 +23,8 @@ export interface AppSheetProps {
 }
 
 export function AppSheet({ visible, onClose, title, subtitle, children, testID, dismissible = true }: AppSheetProps) {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const { direction } = useLocale();
@@ -42,6 +47,7 @@ export function AppSheet({ visible, onClose, title, subtitle, children, testID, 
       statusBarTranslucent
       onRequestClose={dismissible ? onClose : undefined}
     >
+      {visible ? <StatusBar style="light" /> : null}
       <View style={[styles.root, isIOS ? styles.rootIOS : styles.rootAndroid, { direction }]}>
         {!isIOS ? (
           <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={dismissible ? onClose : undefined} />
@@ -81,7 +87,7 @@ export function AppSheet({ visible, onClose, title, subtitle, children, testID, 
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   root: { flex: 1 },
   rootIOS: { backgroundColor: palette.surface },
   rootAndroid: { backgroundColor: palette.overlay, justifyContent: 'flex-end' },
@@ -111,3 +117,5 @@ const styles = StyleSheet.create({
   headerText: { flex: 1, gap: 2 },
   body: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, gap: spacing.lg },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -16,6 +18,8 @@ import { palette, spacing } from '@/theme/tokens';
 type Mode = 'staff' | 'students';
 
 export default function AdminPeopleScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const router = useRouter();
   const { t } = useTranslation();
   const [mode, setMode] = useState<Mode>('staff');
@@ -107,9 +111,11 @@ export default function AdminPeopleScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   controls: { paddingHorizontal: spacing.xl, gap: spacing.lg, paddingBottom: spacing.lg },
   chips: { flexDirection: 'row', gap: spacing.md },
   loadCell: { gap: 4, alignItems: 'flex-end', width: 64 },
   loadBar: { alignSelf: 'stretch' },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

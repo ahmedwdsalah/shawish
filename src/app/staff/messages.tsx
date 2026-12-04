@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -16,6 +18,8 @@ import { palette, radius, spacing } from '@/theme/tokens';
 type InboxFilter = 'all' | 'unread';
 
 export default function StaffMessagesScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const router = useRouter();
   const { t } = useTranslation();
   const relative = useRelativeLabel();
@@ -90,13 +94,13 @@ export default function StaffMessagesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: palette.ink },
   header: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing.md, paddingHorizontal: spacing.xl, paddingTop: spacing.md },
   controls: { gap: spacing.md, paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing.sm },
   filters: { gap: spacing.sm },
   filter: { minHeight: 34, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.pill, backgroundColor: palette.surfaceRaised },
-  filterSelected: { backgroundColor: '#FFFFFF' },
+  filterSelected: { backgroundColor: palette.text },
   list: { paddingTop: spacing.xs },
   thread: { minHeight: 80, flexDirection: 'row', alignItems: 'center', gap: spacing.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.border, paddingVertical: spacing.md },
   threadUnread: { borderBottomColor: palette.borderStrong },
@@ -105,3 +109,5 @@ const styles = StyleSheet.create({
   unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: palette.brand, marginStart: spacing.xs },
   pressed: { opacity: 0.75 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

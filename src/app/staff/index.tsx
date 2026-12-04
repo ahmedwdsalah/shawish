@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { Reicon } from '@/components/ui/icon';
 import { useRouter } from 'expo-router';
@@ -18,6 +20,8 @@ import { useLocale } from '@/i18n/use-locale';
 import { palette, spacing } from '@/theme/tokens';
 
 export default function StaffDashboardScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const router = useRouter();
   const { t } = useTranslation();
   const { locale } = useLocale();
@@ -255,7 +259,7 @@ export default function StaffDashboardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   pad: { padding: spacing.xl },
   stack: { gap: spacing.lg },
   loadCard: { gap: spacing.lg },
@@ -276,3 +280,5 @@ const styles = StyleSheet.create({
   auditIcon: { width: 26, height: 26, borderRadius: 13, backgroundColor: palette.surfaceSunken, alignItems: 'center', justifyContent: 'center' },
   auditBody: { flex: 1, gap: 1 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

@@ -1,5 +1,7 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { LocaleProvider, Stack } from 'expo-router';
+import { LocaleProvider, Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
@@ -31,7 +33,10 @@ const queryClient = new QueryClient({
 });
 
 export default function RootLayout() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { direction } = useLocale();
+  const pathname = usePathname();
   useUpdatePrompt();
 
   const [destinationLaidOut, setDestinationLaidOut] = useState(false);
@@ -43,7 +48,7 @@ export default function RootLayout() {
           <QueryClientProvider client={queryClient}>
             <ToastProvider>
               <LocaleProvider direction={direction}>
-                <StatusBar style="light" />
+                <StatusBar style={pathname === '/welcome' || pathname === '/student' || themeMode === 'dark' ? 'light' : 'dark'} />
                 <View style={[styles.root, { direction }]}>
                   <Stack
                     screenLayout={({ route, children }) => (
@@ -84,6 +89,8 @@ export default function RootLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   root: { flex: 1, backgroundColor: palette.ink },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Reicon } from '@/components/ui/icon';
 import { Stack, useRouter, type Href } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -25,10 +27,13 @@ const kindIcon: Record<AppNotification['kind'], keyof typeof Reicon.glyphMap> = 
 };
 
 export default function NotificationsScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const router = useRouter();
   const { t } = useTranslation();
   const relative = useRelativeLabel();
   const prefs = useSession((state) => state.prefs);
+  const isStudent = useSession((state) => state.session?.role === 'student');
   const [unreadOnly, setUnreadOnly] = useState(false);
   const { data, isLoading, isError, refetch } = useNotifications();
   const markRead = useMarkNotificationRead();
@@ -91,9 +96,9 @@ export default function NotificationsScreen() {
               if (!item.read) markRead.mutate(item.id);
               if (item.href) router.push(item.href as Href);
             }}
-            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.row, isStudent && styles.studentRow, pressed && styles.pressed]}
           >
-            <View style={styles.kindIcon}>
+            <View style={[styles.kindIcon, isStudent && styles.studentKindIcon]}>
               <Reicon name={kindIcon[item.kind]} size={19} color={item.read ? palette.textMuted : palette.brand} />
             </View>
             <View style={styles.body}>
@@ -123,7 +128,7 @@ export default function NotificationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   filterBar: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.xl, paddingVertical: spacing.lg },
   row: {
     flexDirection: 'row',
@@ -134,8 +139,12 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.65 },
   kindIcon: { width: 26, alignItems: 'center', paddingTop: 1 },
+  studentRow: { paddingVertical: spacing.xl },
+  studentKindIcon: { width: 42, height: 42, paddingTop: 0, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.surfaceRaised },
   body: { flex: 1, gap: spacing.xs },
   titleLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
   title: { flex: 1 },
   unreadDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: palette.brand, marginTop: 7 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

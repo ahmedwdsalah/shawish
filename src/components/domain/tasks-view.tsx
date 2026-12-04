@@ -12,12 +12,16 @@ import { AppText } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
 import { useToggleTask } from '@/data/mutations';
 import { useStudents, useTasks } from '@/data/queries';
+import { useSession } from '@/data/store';
+import { useTheme } from '@/theme/use-theme';
 import { spacing } from '@/theme/tokens';
 
 type Filter = 'open' | 'all' | 'done';
 
 export function TasksView({ canCreate }: { canCreate: boolean }) {
   const { t } = useTranslation();
+  const { palette } = useTheme();
+  const isStudent = useSession((state) => state.session?.role === 'student');
   const router = useRouter();
   const toast = useToast();
   const { data, isLoading, isError, refetch } = useTasks();
@@ -44,6 +48,13 @@ export function TasksView({ canCreate }: { canCreate: boolean }) {
 
   return (
     <View style={styles.root}>
+      {isStudent && data?.length ? (
+        <View style={[styles.studentSummary, { backgroundColor: palette.surface }]}>
+          <View style={styles.studentMetric}><AppText variant="display">{openCount}</AppText><AppText variant="caption" tone="muted">{t('tasks.filterOpen')}</AppText></View>
+          <View style={[styles.studentDivider, { backgroundColor: palette.border }]} />
+          <View style={styles.studentMetric}><AppText variant="display" tone="brand">{doneCount}</AppText><AppText variant="caption" tone="muted">{t('tasks.filterDone')}</AppText></View>
+        </View>
+      ) : null}
       <View style={styles.controls}>
         <View style={styles.chips}>
           <Chip label={t('tasks.filterOpen')} selected={filter === 'open'} onPress={() => setFilter('open')} count={openCount} />
@@ -96,6 +107,9 @@ export function TasksView({ canCreate }: { canCreate: boolean }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  studentSummary: { flexDirection: 'row', alignItems: 'center', marginHorizontal: spacing.xl, marginBottom: spacing.xl, padding: spacing.xl, borderRadius: 18 },
+  studentMetric: { flex: 1, gap: spacing.xs },
+  studentDivider: { width: StyleSheet.hairlineWidth, height: 38, marginHorizontal: spacing.xl },
   controls: {
     flexDirection: 'row',
     alignItems: 'center',

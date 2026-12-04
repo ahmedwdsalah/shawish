@@ -1,6 +1,9 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { useState } from 'react';
 import { Keyboard, ScrollView, StyleSheet, View, useWindowDimensions, type ViewProps } from 'react-native';
 import { requireNativeView } from 'expo';
+import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
@@ -53,6 +56,8 @@ const CLOSE_GAP = 22;
  * controller that shrinks the screen behind it and sizes itself to its content.
  */
 export function AppSheetIOS({ visible, onClose, title, subtitle, children, testID }: SheetIOSProps) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
@@ -106,6 +111,7 @@ export function AppSheetIOS({ visible, onClose, title, subtitle, children, testI
         accessibilityViewIsModal
         style={[styles.panel, { backgroundColor: surface, width: viewport.width, height: viewport.height, direction }]}
       >
+        {visible ? <StatusBar style="light" /> : null}
         {hasHeader ? (
           <View onLayout={({ nativeEvent }) => setHeaderHeight(nativeEvent.layout.height)} style={styles.header}>
             <AppText variant="heading" numberOfLines={2}>
@@ -134,7 +140,7 @@ export function AppSheetIOS({ visible, onClose, title, subtitle, children, testI
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   host: { backgroundColor: 'transparent' },
   panel: {
     flex: 1,
@@ -147,3 +153,5 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   body: { paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing['3xl'] },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

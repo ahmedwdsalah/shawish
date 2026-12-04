@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -16,6 +18,8 @@ import { palette, radius, spacing } from '@/theme/tokens';
 type InboxFilter = 'all' | 'unread';
 
 export default function StudentMessagesScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const router = useRouter();
   const { t } = useTranslation();
   const relative = useRelativeLabel();
@@ -40,7 +44,8 @@ export default function StudentMessagesScreen() {
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
       <View style={styles.header}>
-        <AppText variant="heading">{t('messages.title')}</AppText>
+        <AppText variant="display">{t('messages.title')}</AppText>
+        {unreadCount ? <AppText variant="label" tone="brand">{unreadCount} · {t('messages.unread')}</AppText> : null}
       </View>
       <View style={styles.controls}>
         <SearchBar value={query} onChangeText={setQuery} placeholder={t('messages.searchPlaceholder')} />
@@ -71,13 +76,14 @@ export default function StudentMessagesScreen() {
               onPress={() => router.push(`/chat/${item.thread.id}`)}
               style={({ pressed }) => [styles.thread, pressed && styles.pressed]}
             >
-              <Avatar firstName={participant?.firstName ?? t('roles.staff')} lastName={participant?.lastName} size={48} />
+              <Avatar firstName={participant?.firstName ?? t('roles.staff')} lastName={participant?.lastName} size={56} />
               <View style={styles.threadContent}>
                 <View style={styles.threadTop}>
-                  <AppText variant="bodyMedium" numberOfLines={1}>{participantName}</AppText>
+                  <AppText variant="bodyMedium" numberOfLines={1} style={styles.threadSubject}>{item.thread.subject}</AppText>
                   <AppText variant="caption" tone={item.unread ? 'brand' : 'muted'}>{relative(item.thread.lastMessageAt)}</AppText>
                 </View>
-                <AppText variant="caption" tone={item.unread ? 'default' : 'muted'} numberOfLines={1}>{snippet}</AppText>
+                <AppText variant="caption" tone="muted" numberOfLines={1}>{participantName}</AppText>
+                <AppText variant="caption" tone={item.unread ? 'default' : 'muted'} numberOfLines={2}>{snippet}</AppText>
               </View>
               {item.unread ? <View style={styles.unreadDot} /> : null}
             </Pressable>
@@ -96,17 +102,20 @@ export default function StudentMessagesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: palette.ink },
   header: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing.md, paddingHorizontal: spacing.xl, paddingTop: spacing.md },
   controls: { gap: spacing.md, paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing.sm },
   filters: { gap: spacing.sm },
   filter: { minHeight: 34, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.pill, backgroundColor: palette.surfaceRaised },
-  filterSelected: { backgroundColor: '#FFFFFF' },
+  filterSelected: { backgroundColor: palette.text },
   list: { paddingTop: spacing.xs },
-  thread: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: spacing.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.border, paddingVertical: spacing.md },
+  thread: { minHeight: 88, flexDirection: 'row', alignItems: 'center', gap: spacing.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.border, paddingVertical: spacing.lg },
   threadContent: { flex: 1, gap: 4 },
   threadTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
+  threadSubject: { flex: 1 },
   unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: palette.brand, marginStart: spacing.xs },
   pressed: { opacity: 0.75 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

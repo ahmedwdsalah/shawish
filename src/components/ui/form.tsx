@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Reicon } from '@/components/ui/icon';
 import { useMemo, useState } from 'react';
 import {
@@ -63,6 +65,8 @@ export function Field({
   returnKeyType,
   onSubmitEditing,
 }: FieldProps) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(Boolean(secure));
   const isRTL = useIsRTL();
@@ -169,6 +173,8 @@ export function SelectField({
   sheetTitle,
   style,
 }: SelectFieldProps) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const { t } = useTranslation();
@@ -291,6 +297,8 @@ export function SearchBar({
   autoFocus?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const isRTL = useIsRTL();
   const { t } = useTranslation();
   return (
@@ -331,6 +339,8 @@ export function SwitchRow({
   onValueChange: (value: boolean) => void;
   disabled?: boolean;
 }) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   return (
     <View style={styles.switchRow}>
       <View style={styles.switchBody}>
@@ -392,7 +402,7 @@ export function FormSelectField<T extends FieldValues>({
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   fieldWrap: { gap: spacing.sm },
   inputShell: {
     flexDirection: 'row',
@@ -440,3 +450,5 @@ const styles = StyleSheet.create({
   dayCell: { width: `${100 / 7}%`, aspectRatio: 1.15, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm },
   todayButton: { alignSelf: 'center', paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

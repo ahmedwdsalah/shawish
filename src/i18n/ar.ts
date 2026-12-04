@@ -503,6 +503,7 @@ const ar = {
     notificationsPrefs: 'تفضيلات الإشعارات',
     about: 'حول التطبيق',
     version: 'الإصدار',
+    lightMode: 'الوضع الفاتح',
     contactAgency: 'التواصل مع وكالتك',
     callAgency: 'اتصال',
     emailAgency: 'بريد',

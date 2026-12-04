@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Stack, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,15 +22,16 @@ import { useLocale } from '@/i18n/use-locale';
 import { palette, radius, spacing } from '@/theme/tokens';
 
 function SavedUniversityTile({ university, onOpen, onRemove }: { university: University; onOpen: () => void; onRemove: () => void }) {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { t } = useTranslation();
   const { locale } = useLocale();
   const name = locale === 'ar' ? university.nameAr : university.name;
   const hasPhoto = universityCampusImages(university.logo).length > 0;
-  const panorama = university.logo === 'medipol';
 
   return (
     <View style={styles.tile}>
-      <View style={[styles.tileImage, panorama && styles.tilePanorama]}>
+      <View style={styles.tileImage}>
         {hasPhoto ? (
           <Pressable accessibilityRole="button" accessibilityLabel={name} onPress={onOpen} style={StyleSheet.absoluteFill}>
             <UniversityCampusPhoto logo={university.logo} style={StyleSheet.absoluteFill} accessibilityLabel={t('universities.campusPhoto', { name })} accessible={false} />
@@ -60,6 +63,8 @@ function SavedUniversityTile({ university, onOpen, onRemove }: { university: Uni
 }
 
 export default function SavedUniversitiesScreen() {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const router = useRouter();
   const { t } = useTranslation();
   const toast = useToast();
@@ -115,7 +120,7 @@ export default function SavedUniversitiesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: palette.ink },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingHorizontal: spacing.xl, paddingVertical: spacing.md },
   heading: { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
@@ -123,10 +128,11 @@ const styles = StyleSheet.create({
   pad: { padding: spacing.xl },
   grid: { paddingTop: spacing.md, paddingHorizontal: spacing.md },
   tile: { flex: 1, marginHorizontal: spacing.xs, gap: spacing.md },
-  tileImage: { height: 152, overflow: 'hidden', borderRadius: radius.lg, backgroundColor: palette.surfaceRaised },
-  tilePanorama: { height: 76 },
+  tileImage: { height: 190, overflow: 'hidden', borderRadius: radius.xl, backgroundColor: palette.surfaceRaised },
   logoTile: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  removeButton: { position: 'absolute', top: spacing.md, right: spacing.md, width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(0,0,0,0.62)', alignItems: 'center', justifyContent: 'center' },
+  removeButton: { position: 'absolute', top: spacing.md, end: spacing.md, width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(0,0,0,0.62)', alignItems: 'center', justifyContent: 'center' },
   tileDetails: { gap: 2, paddingHorizontal: spacing.xs, paddingBottom: spacing.xs },
   pressed: { opacity: 0.75 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

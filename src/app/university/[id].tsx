@@ -1,7 +1,10 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { UniversityLogo } from '@/components/domain/cards';
@@ -25,10 +28,13 @@ import { palette, radius, spacing } from '@/theme/tokens';
 const degrees: (DegreeLevel | 'all')[] = ['all', 'bachelor', 'master', 'foundation', 'associate', 'phd'];
 
 export default function UniversityDetailScreen() {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { t } = useTranslation();
   const { locale } = useLocale();
+  const insets = useSafeAreaInsets();
   const dimensions = useWindowDimensions();
   const toast = useToast();
   const studentId = useSession((state) => state.session?.studentId);
@@ -86,7 +92,7 @@ export default function UniversityDetailScreen() {
 
   const listHeader = (
     <View>
-      <View style={[styles.hero, isPanorama && styles.heroPanorama]}>
+      <View style={[styles.hero, isPanorama && styles.heroPanorama, { height: (studentId ? 320 : isPanorama ? 100 : 254) + insets.top }]}>
         {images.length ? (
           <Pressable accessibilityRole="button" accessibilityLabel={t('universities.viewPhotos', { count: images.length })} onPress={() => setPhotosOpen(true)} style={StyleSheet.absoluteFill}>
             <UniversityCampusPhoto logo={university.logo} style={StyleSheet.absoluteFill} accessibilityLabel={t('universities.campusPhoto', { name })} accessible={false} />
@@ -96,7 +102,15 @@ export default function UniversityDetailScreen() {
             <UniversityLogo logo={university.logo} size={88} radiusValue={radius.lg} />
           </View>
         )}
-        <View style={styles.heroActions}>
+        <LinearGradient pointerEvents="none" colors={themeMode === 'light' ? ['rgba(255,255,255,0.65)', 'transparent'] : ['rgba(0,0,0,0.55)', 'transparent']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top + spacing.xl }} />
+        {studentId ? <>
+          <LinearGradient pointerEvents="none" colors={['transparent', 'rgba(0,0,0,0.88)']} style={styles.heroShade} />
+          <View pointerEvents="none" style={styles.heroIdentity}>
+            <AppText variant="caption" color="#DAE4DE">{university.city} · {university.country}</AppText>
+            <AppText variant="display" color="#FFFFFF" numberOfLines={2} style={[styles.heroTitle, locale !== 'ar' && { letterSpacing: -0.5 }]}>{name}</AppText>
+          </View>
+        </> : null}
+        <View style={[styles.heroActions, { top: insets.top + spacing.md }]}>
           <IconButton icon="chevron-back" accessibilityLabel={t('common.back')} onPress={back} variant="surface" />
           <View style={styles.heroActionEnd}>
             {images.length > 1 ? <Button label={t('universities.viewPhotos', { count: images.length })} size="sm" variant="tonal" icon="image-outline" onPress={() => setPhotosOpen(true)} /> : null}
@@ -114,8 +128,10 @@ export default function UniversityDetailScreen() {
       </View>
 
       <View style={styles.details}>
-        <AppText variant="title" weight="bold">{name}</AppText>
-        <AppText variant="caption" tone="muted">{university.city} · {university.country}</AppText>
+        {!studentId ? <>
+          <AppText variant="title" weight="bold">{name}</AppText>
+          <AppText variant="caption" tone="muted">{university.city} · {university.country}</AppText>
+        </> : null}
         <View style={styles.facts}>
           <View style={styles.fact}>
             <AppText variant="subheading" weight="bold" tone="brand">{formatNumber(university.tuitionFromUsd)} USD</AppText>
@@ -156,7 +172,7 @@ export default function UniversityDetailScreen() {
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      <SafeAreaView edges={['top']} style={styles.safe}>
+      <View style={styles.safe}>
         <DataList
           data={programs}
           keyExtractor={(program) => program.id}
@@ -185,7 +201,7 @@ export default function UniversityDetailScreen() {
         <StickyFooter style={styles.sticky}>
           <Button label={t('universities.apply')} disabled={!studentId} onPress={() => openApplication()} fullWidth />
         </StickyFooter>
-      </SafeAreaView>
+      </View>
 
       <AppSheet visible={photosOpen} onClose={() => setPhotosOpen(false)} title={t('universities.campusLife')}>
         <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={styles.gallery}>
@@ -252,12 +268,15 @@ export default function UniversityDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: palette.ink },
   loadingTop: { paddingHorizontal: spacing.xl, paddingVertical: spacing.sm },
   pad: { padding: spacing.xl },
   hero: { height: 254, overflow: 'hidden', backgroundColor: palette.surfaceRaised },
   heroPanorama: { height: 100 },
+  heroShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 160 },
+  heroIdentity: { position: 'absolute', left: spacing.xl, right: spacing.xl, bottom: spacing.xl, gap: spacing.sm },
+  heroTitle: { fontSize: 30, lineHeight: 36 },
   heroFallback: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   heroActions: { position: 'absolute', top: spacing.md, left: spacing.xl, right: spacing.xl, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   heroActionEnd: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -283,3 +302,5 @@ const styles = StyleSheet.create({
   requirementRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.border, paddingVertical: spacing.sm },
   pressed: { opacity: 0.75 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

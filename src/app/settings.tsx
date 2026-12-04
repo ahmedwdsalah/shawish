@@ -1,6 +1,8 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Reicon } from '@/components/ui/icon';
 import { Stack, useRouter } from 'expo-router';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useState } from 'react';
@@ -17,6 +19,8 @@ import { palette, radius, spacing } from '@/theme/tokens';
 const prefKeys: (keyof NotificationPrefs)[] = ['application', 'document', 'message', 'task', 'appointment'];
 
 export default function SettingsScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const router = useRouter();
   const { t } = useTranslation();
   const { locale, setLocale } = useLocale();
@@ -26,6 +30,7 @@ export default function SettingsScreen() {
   const session = useSession((state) => state.session);
   const prefs = useSession((state) => state.prefs);
   const setPref = useSession((state) => state.setPref);
+  const setAppearance = useSession((state) => state.setAppearance);
 
   const [languageOpen, setLanguageOpen] = useState(false);
   const language = locale === 'ar' ? 'العربية' : 'English';
@@ -47,7 +52,17 @@ export default function SettingsScreen() {
     <>
       <Stack.Screen options={{ title: t('settings.title') }} />
       <ScrollScreen>
-        <View style={styles.identity}>
+        {student ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={t('settings.editProfile')} onPress={() => router.push({ pathname: '/onboarding', params: { from: 'settings' } })} style={styles.studentIdentity}>
+            <Avatar firstName={user?.firstName} lastName={user?.lastName} size={64} />
+            <View style={styles.studentIdentityText}>
+              <AppText variant="title" numberOfLines={1}>{user ? `${user.firstName} ${user.lastName}` : t('common.unknown')}</AppText>
+              <AppText variant="caption" tone="muted" numberOfLines={1}>{user?.email}</AppText>
+              <AppText variant="label" tone="brand">{t('settings.editProfile')}</AppText>
+            </View>
+            <Reicon name="chevron-forward" size={18} color={palette.textMuted} />
+          </Pressable>
+        ) : <View style={styles.identity}>
           <View style={styles.portrait}>
             <Avatar firstName={user?.firstName} lastName={user?.lastName} size={86} />
           </View>
@@ -58,13 +73,13 @@ export default function SettingsScreen() {
           <View style={styles.role}>
             <AppText variant="label">{t(`roles.${session?.role ?? 'student'}`)}</AppText>
           </View>
-        </View>
+        </View>}
 
         <View style={styles.rule} />
         <View style={styles.section}>
           <AppText variant="label" tone="muted">{t('settings.profile')}</AppText>
           <View style={styles.group}>
-            {student || staff ? (
+            {!student && staff ? (
               <>
                 <ListRow title={t('settings.editProfile')} subtitle={student ? undefined : staff?.title}
                   leading={<Reicon name="person-outline" size={20} color={palette.text} />}
@@ -89,6 +104,8 @@ export default function SettingsScreen() {
               leading={<Reicon name="swap-horizontal" size={20} color={palette.text} />}
               trailing={<AppText tone="muted">{language}</AppText>}
               onPress={() => setLanguageOpen(true)} />
+            <Divider />
+            <SwitchRow title={t('settings.lightMode')} value={themeMode === 'light'} onValueChange={(enabled) => setAppearance(enabled ? 'light' : 'dark')} />
           </View>
         </View>
 
@@ -132,8 +149,10 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   identity: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl },
+  studentIdentity: { flexDirection: 'row', alignItems: 'center', gap: spacing.xl, paddingVertical: spacing['3xl'] },
+  studentIdentityText: { flex: 1, gap: spacing.xs },
   portrait: { padding: 3, borderRadius: radius.pill, borderWidth: 1, borderColor: palette.border, marginBottom: spacing.md },
   role: { borderRadius: radius.pill, backgroundColor: palette.surfaceRaised, paddingHorizontal: spacing.xl, paddingVertical: spacing.sm, marginTop: spacing.xs },
   rule: { width: '62%', height: StyleSheet.hairlineWidth, backgroundColor: palette.border, alignSelf: 'center' },
@@ -142,3 +161,5 @@ const styles = StyleSheet.create({
   completion: { paddingVertical: spacing.lg, gap: spacing.md },
   completionLabel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

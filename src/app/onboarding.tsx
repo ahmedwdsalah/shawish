@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Reicon } from '@/components/ui/icon';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -71,6 +73,8 @@ const stepFields: Record<Step, (keyof FormValues)[]> = {
 };
 
 export default function OnboardingScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const router = useRouter();
   const { from } = useLocalSearchParams<{ from?: string }>();
   const insets = useSafeAreaInsets();
@@ -219,10 +223,18 @@ export default function OnboardingScreen() {
       <View style={[styles.top, { paddingTop: insets.top + spacing.md }]}>
         <View style={styles.stepRow}>
           {steps.map((entry, index) => (
-            <View
+            <Pressable
               key={entry}
-              style={[styles.stepBar, { backgroundColor: index <= stepIndex ? palette.brand : palette.border }]}
-            />
+              accessibilityRole="button"
+              hitSlop={{ top: 10, bottom: 10 }}
+              accessibilityLabel={t(`onboarding.${{ personal: 'stepPersonal', location: 'stepLocation', academic: 'stepAcademic', study: 'stepStudy', consent: 'stepConsent' }[entry]}`)}
+              accessibilityState={{ selected: index === stepIndex, disabled: index > stepIndex }}
+              disabled={index > stepIndex}
+              onPress={() => setStepIndex(index)}
+              style={styles.stepTouch}
+            >
+              <View style={[styles.stepBar, { backgroundColor: index <= stepIndex ? palette.brand : palette.border }]} />
+            </Pressable>
           ))}
         </View>
         <AppText variant="caption" tone="faint">
@@ -376,11 +388,12 @@ export default function OnboardingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: palette.ink },
   top: { paddingHorizontal: spacing['3xl'], paddingBottom: spacing['2xl'], gap: spacing.md },
   stepRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
-  stepBar: { flex: 1, height: 3, borderRadius: 2 },
+  stepTouch: { flex: 1, height: 24, justifyContent: 'center' },
+  stepBar: { height: 3, borderRadius: 2 },
   body: { paddingHorizontal: spacing['3xl'], paddingTop: spacing.md, gap: spacing.xl },
   row: { flexDirection: 'row', gap: spacing.lg, alignItems: 'flex-start' },
   flex: { flex: 1 },
@@ -390,3 +403,5 @@ const styles = StyleSheet.create({
   footerRow: { flexDirection: 'row', gap: spacing.lg },
   footerButton: { flex: 1 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

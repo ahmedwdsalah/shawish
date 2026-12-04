@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Reicon } from '@/components/ui/icon';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +22,8 @@ export function MonthGrid({
   selected: Date;
   onSelect: (date: Date) => void;
 }) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { locale } = useLocale();
   const { t } = useTranslation();
   const grid = monthGrid(cursor, locale);
@@ -97,7 +101,7 @@ export function MonthGrid({
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   wrap: { gap: spacing.sm },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   monthButton: {
@@ -116,3 +120,5 @@ const styles = StyleSheet.create({
   daySelected: { backgroundColor: palette.brand },
   mark: { width: 4, height: 4, borderRadius: 2, backgroundColor: palette.brand },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

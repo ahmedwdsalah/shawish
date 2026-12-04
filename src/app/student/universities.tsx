@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -39,6 +41,8 @@ function CampusFeature({
   onOpen: () => void;
   onToggleSave: () => void;
 }) {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { t } = useTranslation();
   const { locale } = useLocale();
   const name = locale === 'ar' ? university.nameAr : university.name;
@@ -80,6 +84,8 @@ function UniversityResult({
   onOpen: () => void;
   onToggleSave: () => void;
 }) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const { t } = useTranslation();
   const { locale } = useLocale();
   const name = locale === 'ar' ? university.nameAr : university.name;
@@ -110,6 +116,8 @@ function UniversityResult({
 }
 
 export default function UniversitiesScreen() {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const router = useRouter();
   const { t } = useTranslation();
   const { locale } = useLocale();
@@ -163,7 +171,7 @@ export default function UniversitiesScreen() {
     <View>
       {featured.length ? (
         <View style={styles.campusSection}>
-          <AppText variant="heading">{t('universities.campusLife')}</AppText>
+          <AppText variant="title" weight="bold">{t('universities.campusLife')}</AppText>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.featureRail}>
             {featured.map((university) => (
               <CampusFeature
@@ -278,20 +286,20 @@ export default function UniversitiesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: palette.ink },
   controls: { gap: spacing.md, paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: spacing.md },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   search: { flex: 1 },
   destinationRow: { gap: spacing.sm, paddingEnd: spacing.xl },
-  campusSection: { gap: spacing.lg, marginBottom: spacing['2xl'] },
+  campusSection: { gap: spacing.lg, marginBottom: spacing['3xl'], paddingTop: spacing.md },
   sectionTitle: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm, marginBottom: spacing.xs },
   featureRail: { gap: spacing.lg, paddingEnd: spacing.xl },
-  feature: { width: 232, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: palette.surface },
-  featureImage: { height: 154, backgroundColor: palette.surfaceRaised },
+  feature: { width: 264, gap: spacing.md },
+  featureImage: { height: 270, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: palette.surfaceRaised },
   photoSave: { position: 'absolute', top: spacing.md, end: spacing.md, width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.overlay },
-  featureDetails: { gap: spacing.xs, padding: spacing.lg },
-  resultRow: { minHeight: 82, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.border, paddingVertical: spacing.md },
+  featureDetails: { gap: spacing.xs, paddingHorizontal: spacing.xs },
+  resultRow: { minHeight: 92, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.border, paddingVertical: spacing.lg },
   resultMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   resultBody: { flex: 1, gap: 2 },
   resultMeta: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.sm },
@@ -301,3 +309,5 @@ const styles = StyleSheet.create({
   filterButton: { flex: 1 },
   pressed: { opacity: 0.75 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

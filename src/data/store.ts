@@ -509,12 +509,14 @@ export interface NotificationPrefs {
 interface SessionStore {
   session: Session | null;
   locale: LocaleCode;
+  appearance: 'light' | 'dark';
   onboarded: boolean;
   prefs: NotificationPrefs;
   setPref: (kind: keyof NotificationPrefs, value: boolean) => void;
   setSession: (session: Session) => void;
   signOut: () => void;
   setLocale: (locale: LocaleCode) => void;
+  setAppearance: (appearance: 'light' | 'dark') => void;
   setOnboarded: (value: boolean) => void;
 }
 
@@ -523,12 +525,14 @@ export const useSession = create<SessionStore>()(
     (set) => ({
       session: null,
       locale: 'en',
+      appearance: 'dark',
       onboarded: false,
       prefs: { application: true, document: true, message: true, task: true, appointment: true },
       setPref: (kind, value) => set((state) => ({ prefs: { ...state.prefs, [kind]: value } })),
       setSession: (session) => set({ session }),
       signOut: () => set({ session: null }),
       setLocale: (locale) => set({ locale }),
+      setAppearance: (appearance) => set({ appearance }),
       setOnboarded: (onboarded) => set({ onboarded }),
     }),
     {

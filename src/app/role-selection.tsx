@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -12,6 +14,8 @@ import { useDb } from '@/data/store';
 import { palette, radius, spacing } from '@/theme/tokens';
 
 export default function RoleSelectionScreen() {
+  const { mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const router = useRouter();
   const { t } = useTranslation();
   const users = useDb((state) => state.db.users);
@@ -42,7 +46,7 @@ export default function RoleSelectionScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: palette.ink },
   content: { flexGrow: 1, padding: spacing.xl, gap: spacing['3xl'], alignSelf: 'center', width: '100%', maxWidth: 560 },
   hero: { width: '100%', aspectRatio: 1.3, borderRadius: radius['2xl'], overflow: 'hidden' },
@@ -51,3 +55,5 @@ const styles = StyleSheet.create({
   actions: { gap: spacing.md },
   action: { height: 50, borderRadius: radius.pill },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

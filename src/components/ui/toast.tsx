@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +15,8 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue>({ show: () => undefined });
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const [message, setMessage] = useState<string | null>(null);
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
@@ -71,7 +75,7 @@ export function useToast() {
   return useContext(ToastContext);
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   toast: {
     position: 'absolute',
     alignSelf: 'center',
@@ -83,3 +87,5 @@ const styles = StyleSheet.create({
     borderWidth: 0,
   },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

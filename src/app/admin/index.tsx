@@ -1,3 +1,5 @@
+import { useTheme } from '@/theme/use-theme';
+import { lightPalette, type Palette } from '@/theme/tokens';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
@@ -15,6 +17,8 @@ import { percent } from '@/lib/format';
 import { palette, spacing } from '@/theme/tokens';
 
 export default function AdminOverviewScreen() {
+  const { palette, mode: themeMode } = useTheme();
+  const styles = themedStyles[themeMode];
   const router = useRouter();
   const { t } = useTranslation();
   const relative = useRelativeLabel();
@@ -144,7 +148,7 @@ export default function AdminOverviewScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createThemedStyles = (palette: Palette) => StyleSheet.create({
   pad: { padding: spacing.xl },
   kpiGrid: { flexDirection: 'row', gap: spacing.lg },
   funnelCard: { gap: spacing.lg },
@@ -160,3 +164,5 @@ const styles = StyleSheet.create({
   activityDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: palette.brand },
   activityBody: { flex: 1, gap: 1 },
 });
+
+const themedStyles = { dark: createThemedStyles(palette), light: createThemedStyles(lightPalette) };

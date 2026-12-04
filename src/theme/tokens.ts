@@ -42,6 +42,22 @@ export const palette = {
   transparent: 'transparent',
 } as const;
 
+export type Palette = { [K in keyof typeof palette]: string };
+
+export const lightPalette: Palette = {
+  ...palette,
+  ink: '#FFFFFF', inkRaised: '#FFFFFF', surface: '#F3F4F4', surfaceRaised: '#E8EBE9',
+  surfaceSunken: '#E7EAE8', input: '#F2F4F3', border: '#DDE2DF', borderStrong: '#B9C1BC',
+  borderFocus: '#087D4B', text: '#17201B', textMuted: '#536059', textFaint: '#69766E',
+  textInverse: '#FFFFFF', brand: '#087D4B', brandBright: '#087D4B', brandPressed: '#05663D',
+  brandInk: '#FFFFFF', brandWash: 'rgba(8,125,75,0.12)', navy: '#E8EBE9',
+  navyWash: 'rgba(232,235,233,0.85)', blue: '#1C5FAE', blueWash: 'rgba(28,95,174,0.12)',
+  violet: '#87318B', violetWash: 'rgba(135,49,139,0.12)', teal: '#4E6258',
+  tealWash: 'rgba(78,98,88,0.12)', green: '#087D4B', greenWash: 'rgba(8,125,75,0.12)',
+  red: '#A13631', redWash: 'rgba(161,54,49,0.12)', slate: '#66726B',
+  slateWash: 'rgba(102,114,107,0.12)', overlay: 'rgba(0,0,0,0.50)',
+};
+
 export const spacing = {
   xxs: 2,
   xs: 4,
@@ -123,7 +139,7 @@ export const elevation = {
   overlay: { shadowColor: '#000000', shadowOpacity: 0.5, shadowRadius: 24, shadowOffset: { width: 0, height: 8 }, elevation: 12 },
 } as const;
 
-export const statusTone = {
+export const makeStatusTone = (palette: Palette) => ({
   neutral: { fg: palette.slate, bg: palette.slateWash },
   info: { fg: palette.blue, bg: palette.blueWash },
   brand: { fg: palette.brand, bg: palette.brandWash },
@@ -131,6 +147,8 @@ export const statusTone = {
   teal: { fg: palette.teal, bg: palette.tealWash },
   success: { fg: palette.green, bg: palette.greenWash },
   danger: { fg: palette.red, bg: palette.redWash },
-} as const;
+});
+
+export const statusTone = makeStatusTone(palette);
 
 export type StatusTone = keyof typeof statusTone;
